@@ -30,7 +30,7 @@
 ### 세션
 
 - 세션 추적은 cookie만 허용(jsessionid URL 제외)
-- 현재 cookie: HttpOnly/SameSite=Lax, 30분 세션
+- 현재 cookie: HttpOnly/SameSite=Lax, 1시간 세션(마지막 요청 기준)
 - HTTPS에서는 SALU_COOKIE_SECURE=true. 인증 성공 시 session ID 교체, 이전 CSRF 무효화
 - 현재 계정 상태는 보호 요청에서 DB 재확인
 - 로그인 조회는 단일 SELECT로 불필요한 쓰기 트랜잭션을 추가하지 않음

@@ -42,6 +42,7 @@
 | `COMMUNITY_POST_HIDDEN` | 숨겨진 글의 글쓴이 | 글 ID | `null` | `/community/mine` |
 | `COMMUNITY_COMMENT_HIDDEN` | 숨겨진 댓글을 쓴 회원 | 그 댓글이 달린 글 ID | `null` | `/community/{id}` |
 | `COMMUNITY_SUSPENDED` | 제재받은 회원 | 제재 ID | `null` | `/community/mine`(이용 제한 안내) |
+| `SHARE_REPLIED` | 카카오톡 공유 링크를 만든 고객 | 공유 ID | 답한 디자이너가 적은 이름, 없으면 `null` | `/consultations/shared/{id}`([공유 API](share-api.md)) |
 
 고객이 후기를 지우면 디자이너에게 쌓였던 그 상담의 `REVIEW_RECEIVED`도 함께 지우고 실시간 신호를 보냅니다. 후기가 없는데 알림만 남지 않게 하려는 것입니다.
 

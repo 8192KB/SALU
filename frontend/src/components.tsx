@@ -31,7 +31,11 @@ export function Icon({
     | 'lock'
     | 'offline'
     | 'eye'
-    | 'eye-off';
+    | 'eye-off'
+    | 'edit'
+    | 'link'
+    | 'download'
+    | 'share';
   size?: number;
 }) {
   const paths = {
@@ -129,6 +133,25 @@ export function Icon({
       <>
         <circle cx="12" cy="8" r="4" />
         <path d="M4 22v-3a8 8 0 0 1 16 0v3" />
+      </>
+    ),
+    edit: (
+      <>
+        <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+        <path d="m13.5 6.5 4 4" />
+      </>
+    ),
+    link: (
+      <>
+        <path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12 6.3" />
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.6-1.6" />
+      </>
+    ),
+    download: <path d="M12 4v11M7 10l5 5 5-5M4 20h16" />,
+    share: (
+      <>
+        <path d="M12 15V3M7 8l5-5 5 5" />
+        <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
       </>
     ),
     reset: (
@@ -276,7 +299,7 @@ export class LoadBoundary extends Component<{ children: ReactNode }, { error: un
       <ErrorState
         kind="crash"
         title="화면을 보여 주지 못했어요"
-        message="잠시 문제가 생겼어요. 저장한 기록은 그대로 있어요. 다시 불러오거나 다른 화면에서 다시 시작해 주세요."
+        message="잠시 문제가 생겼어요. 다시 불러오거나 다른 화면에서 다시 시작해 주세요."
         onRetry={() => this.setState({ error: null })}
         retryLabel="다시 불러오기"
       />
@@ -312,7 +335,7 @@ const KIND_COPY: Record<
     message: '주소가 바뀌었거나 지워졌을 수 있어요.',
   },
   denied: { icon: 'lock', title: '볼 수 없는 화면이에요', message: '이 계정으로는 열 수 없어요.' },
-  login: { icon: 'lock', title: '로그인이 필요해요', message: '로그인하면 이어서 볼 수 있어요.' },
+  login: { icon: 'lock', title: '로그인이 필요해요', message: '로그인하면 이 화면으로 돌아와요.' },
   offline: {
     icon: 'offline',
     title: '잠시 연결할 수 없어요',
@@ -428,7 +451,7 @@ export function ExampleUnavailable() {
     <ErrorState
       kind="missing"
       title="예시 체험에는 없는 화면이에요"
-      message="로그인, 내 계정, 기록 백업은 체험을 마친 뒤 쓸 수 있어요."
+      message="로그인, 내 계정, 기록 백업은 체험을 마친 뒤에 열려요."
     />
   );
 }
@@ -480,7 +503,7 @@ export function Missing({
       title={title}
       message={
         guest
-          ? '계정에 저장한 자료라면 로그인하면 볼 수 있어요.'
+          ? '계정에 저장한 자료라면 로그인한 뒤에 보여요.'
           : (message ?? (record ? '내 기록에서 다시 골라 주세요.' : undefined))
       }
     >

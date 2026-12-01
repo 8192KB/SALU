@@ -1414,12 +1414,6 @@
   color: var(--muted);
   font-size: 15px;
 }
-.preview-secondary-actions {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  margin-top: 16px;
-}
 .review-rating {
   align-items: center;
   flex-wrap: wrap;
@@ -1837,4 +1831,380 @@
 }
 .designer-pick .choice-pills span {
   white-space: nowrap;
+}
+
+/* 디자이너가 받은 요청: 준비 내용의 부위·집에서 손질·질문을 항목별 카드로 나눠 보여 줌 */
+.request-cards {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.request-cards li {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.consultation-soft-panel .request-cards h3 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.consultation-soft-panel .request-cards p {
+  margin: 0;
+  font-size: 16px;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 준비 내용의 보내기 판: 주 버튼(SALU 상담 신청) 아래 `또는`으로 나눈 카카오톡 길. 같은 무게의 선택지로 보이게 아이콘·설명을 둠 */
+.send-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.send-divider::before,
+.send-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.send-option {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 14px 14px 16px;
+  border: 1px solid var(--strong-line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+.send-option:hover {
+  background: var(--surface-subtle);
+  border-color: var(--teal);
+}
+.send-option-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--kakao);
+  color: var(--on-kakao);
+}
+.send-option-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.send-option-text strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.send-option-text span {
+  color: var(--muted);
+  font-size: 14px;
+  word-break: keep-all;
+}
+.send-option-chevron,
+.tool-row > svg:last-child {
+  color: var(--muted);
+  transform: rotate(180deg);
+}
+
+/* 준비 손보기: 고치는 일은 보내는 일과 다른 판에, 설정 화면처럼 아이콘·이름·`>` 줄로 */
+.sidebar .panel.preview-tools {
+  padding: 18px 23px 8px;
+}
+.preview-tools h2 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.preview-tools ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.preview-tools li + li {
+  border-top: 1px solid var(--line);
+}
+.tool-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tool-row > svg:first-child {
+  color: var(--teal);
+}
+.tool-row:hover span {
+  color: var(--teal);
+}
+
+/* 카카오 버튼은 카카오 브랜드 규정 색(--kakao)을 씀 */
+.button.kakao {
+  background: var(--kakao);
+  border-color: var(--kakao);
+  color: var(--on-kakao);
+  font-size: 16px;
+  min-height: 52px;
+}
+
+/* 카카오톡 보내기 창 */
+.share-sheet-preview {
+  margin: 0;
+  max-height: min(44dvh, 420px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--page);
+}
+.share-sheet-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.share-sheet-placeholder {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 220px;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+.share-sheet-placeholder p {
+  margin: 0;
+  word-break: keep-all;
+}
+.share-sheet-placeholder .button-spinner {
+  width: 24px;
+  height: 24px;
+  border-width: 3px;
+  color: var(--teal);
+}
+.share-sheet-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.share-sheet-secondary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.share-sheet-status:empty {
+  display: none;
+}
+.share-sheet-status p {
+  margin: 12px 0 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.share-sheet-foot {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  word-break: keep-all;
+}
+.share-sheet-blocked p {
+  margin: 0 0 16px;
+  word-break: keep-all;
+}
+
+/* 카카오톡 링크로 여는 디자이너 화면(/s/:token). 앱 메뉴 없이 로고와 내용만 */
+.shared-page {
+  min-height: 100dvh;
+  background: var(--page);
+}
+.shared-top {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 18px 20px 6px;
+}
+.shared-top .brand {
+  font-size: 28px;
+  color: var(--text);
+  text-decoration: none;
+}
+.shared-main {
+  display: grid;
+  gap: 16px;
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 12px 20px calc(40px + env(safe-area-inset-bottom));
+}
+.shared-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+.shared-heading h1 {
+  margin: 2px 0 4px;
+  font-size: 26px;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.shared-heading .muted {
+  margin: 0;
+  font-size: 15px;
+}
+.shared-kicker {
+  margin: 0;
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 700;
+}
+.shared-reply-form {
+  display: grid;
+  gap: 14px;
+  padding: 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.shared-reply-form h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.shared-reply-form .consultation-request-field {
+  display: grid;
+  gap: 8px;
+}
+.shared-reply-form .consultation-request-field > span {
+  font-size: 15px;
+  font-weight: 700;
+}
+.shared-reply-form input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+}
+.shared-reply-form input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--focus-fill);
+}
+.shared-reply-form .form-note:empty {
+  display: none;
+}
+.shared-reply-form .form-note,
+.shared-privacy {
+  margin: 0;
+  word-break: keep-all;
+}
+.shared-privacy {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.shared-join {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  word-break: keep-all;
+}
+.shared-join a {
+  color: var(--teal);
+  font-weight: 700;
+}
+.shared-gone h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.shared-gone p {
+  margin: 0 0 16px;
+  word-break: keep-all;
+}
+
+/* 링크에서 온 답. 받은 쪽(고객)과 보낸 쪽(디자이너) 화면이 같은 모양 */
+.share-replies {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.share-replies li {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.share-reply-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.share-reply-head time {
+  color: var(--muted);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.share-replies p {
+  margin: 0;
+  font-size: 16px;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 상담 내역의 카카오톡으로 보낸 줄: 사람 사진 자리에 카카오 표시 */
+.share-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--kakao);
+  color: var(--on-kakao);
+}
+.share-detail-actions .form-note:empty {
+  display: none;
 }

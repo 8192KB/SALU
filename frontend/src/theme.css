@@ -23,6 +23,9 @@
   --warning-bg: #fff8e8;
   --warning-line: #ddc69f;
   --on-action: #fff;
+  /* 카카오 버튼 브랜드 규정 색. 어두운 화면에서도 같음 */
+  --kakao: #fee500;
+  --on-kakao: #191919;
   --on-overlay: #fff;
   --shadow: #183c3c14;
   --overlay-solid: #183c3cf2;

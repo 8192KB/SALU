@@ -1127,15 +1127,6 @@ h2 {
   font-size: 20px;
   font-weight: 800;
 }
-.social-brand.google {
-  color: #4285f4;
-}
-.social-brand.naver {
-  color: #008a42;
-}
-html[data-theme='dark'] .social-brand.naver {
-  color: #03c75a;
-}
 .auth-switch {
   margin-top: 24px;
   text-align: center;
@@ -3078,3 +3069,4 @@ body {
   line-height: 20px;
   text-align: center;
 }
+/* 준비 내용의 카톡으로 보내기 결과 안내. 결과가 없으면 자리를 차지하지 않음 */

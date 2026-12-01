@@ -64,7 +64,7 @@ export const MAX_CONSULTATION_PHOTOS = 6;
 
 // 화면 문구는 서버 message가 아니라 code로 정함
 const sendMessages: Record<string, string> = {
-  AUTHENTICATION_REQUIRED: '로그인 후 상담을 이용할 수 있어요.',
+  AUTHENTICATION_REQUIRED: '상담은 로그인이 필요해요.',
   INVALID_REQUEST: '요청 내용과 첨부한 기록을 다시 확인해 주세요.',
   RESOURCE_NOT_FOUND: '지금은 이 디자이너에게 상담을 보낼 수 없어요.',
   RESOURCE_CONFLICT: '이미 보낸 요청이에요. 새로운 상담 요청을 작성해 주세요.',
@@ -77,7 +77,7 @@ const sendMessages: Record<string, string> = {
     '지금은 결제가 안 돼요. 요금이 있는 디자이너에게는 잠시 후 다시 신청해 주세요.',
 };
 const readMessages: Record<string, string> = {
-  AUTHENTICATION_REQUIRED: '로그인 후 상담을 이용할 수 있어요.',
+  AUTHENTICATION_REQUIRED: '상담은 로그인이 필요해요.',
   RESOURCE_NOT_FOUND: '상담을 찾을 수 없어요.',
   STORAGE_CONTEXT_CHANGED: '로그인 계정이 바뀌었어요. 화면을 새로고침해 주세요.',
 };

@@ -41,6 +41,7 @@ Git에 올라간 파일의 용도입니다. 2026-10-19 main 기준.
 | `payment-api.md` | 상담 요금 결제(토스페이먼츠)·취소·환불 API와 자동 취소 |
 | `community-api.md` | 커뮤니티 글·댓글·도움돼요·신고·관리자 API |
 | `feedback-api.md` | 운영자만 읽는 이용 의견 보내기·관리자 목록 API |
+| `share-api.md` | 카카오톡 공유 링크 만들기와 로그인 없이 보고 답하는 API |
 | `screen-flow.md` | 화면 목록·이동과 새 화면 추가 순서 |
 | `files.md` | 이 문서 |
 
@@ -63,6 +64,7 @@ Controller는 입력·응답, Service는 업무 규칙·권한·트랜잭션, Ma
 | `realtime/` | WebSocket·STOMP 연결(`WebSocketConfig`)과 commit 뒤 신호 전송(`RealtimePublisher`) |
 | `community/` | 커뮤니티 글·사진·댓글·도움돼요·신고, 관리자 신고 처리·제재(`CommunityAdmin*`) |
 | `feedback/` | 이용 의견 보내기와 관리자 목록. 커뮤니티와 따로 두고 관리자만 읽음 |
+| `share/` | 카카오톡 공유 링크 만들기·보낸 공유 목록, 로그인 없이 링크로 요청 보기·답하기 |
 | `payment/` | 상담 요금 결제. 토스 승인·취소 호출(`TossClient`), 승인·취소·환불·자동 취소(`PaymentService`) |
 | `ai/` | AI 도우미. OpenAI 호환 모델 호출(`AiClient`), 요청 글 다듬기·디자이너 찾기·회원당 요청 제한(`AiService`), 디자이너 찾기에 넣을 내 기록 고르기(`AiRecords`, 계정 백업을 읽기만 함). 자체 테이블 없음 |
 | `auth/StorageContext.java` | 다른 탭에서 계정이 바뀐 뒤의 저장 요청을 막는 헤더 검사 |
@@ -74,7 +76,7 @@ Controller는 입력·응답, Service는 업무 규칙·권한·트랜잭션, Ma
 | 위치 | 용도 |
 |---|---|
 | `resources/application.yml` | 서버 설정(DB·세션·업로드 크기·AI 모델 주소·메일 발송) |
-| `resources/db/migration/V1~V17` | DB 테이블. V1 회원, V2 백업·소셜, V3 백업 사진, V4 미용실·디자이너, V5 상담, V6 회원 역할, V7 알림, V8 상담 메시지, V9 후기·찜·소속 이력, V10 커뮤니티, V11 답변 알림, V12 상담 사진 여러 장, V13 숨김·제재 알림, V14 미용실 위치, V15 비밀번호 찾기 토큰, V16 상담 요금·결제, V17 이용 의견. 적용한 파일은 고치지 않고 새 번호로 추가 |
+| `resources/db/migration/V1~V18` | DB 테이블. V1 회원, V2 백업·소셜, V3 백업 사진, V4 미용실·디자이너, V5 상담, V6 회원 역할, V7 알림, V8 상담 메시지, V9 후기·찜·소속 이력, V10 커뮤니티, V11 답변 알림, V12 상담 사진 여러 장, V13 숨김·제재 알림, V14 미용실 위치, V15 비밀번호 찾기 토큰, V16 상담 요금·결제, V17 이용 의견, V18 카카오톡 공유 링크·답. 적용한 파일은 고치지 않고 새 번호로 추가 |
 | `resources/personal-backup-schema.json` | 백업 자료 형식. `frontend/scripts/generate-backup-schema.mjs`로 생성 |
 | `pom.xml`, `mvnw`, `Dockerfile` | 빌드·배포 이미지 |
 
@@ -90,6 +92,12 @@ Controller는 입력·응답, Service는 업무 규칙·권한·트랜잭션, Ma
 | `record-pages.tsx` | 커트 기록 목록·작성·상세, 경과 작성 |
 | `request-pages.tsx`, `consultation-pages.tsx` | 커트 준비(자료 선택 → 요청 작성 → 확인 → 저장), 디자이너 목록·프로필 |
 | `consultation-flow.tsx` | 상담 요청 보내기·상담 내역·상세 |
+| `share-request.ts` | 카카오톡 보내기 준비: 공유 링크 만들기, 요약 이미지·카드 이미지, 이미지 저장·링크 복사·다른 앱으로 보내기 |
+| `share-sheet.tsx` | 준비 내용의 카카오톡 보내기 창 |
+| `share-api.ts` | 공유 API 호출과 응답 확인 |
+| `share-card.ts` | 보내기 창의 요약 이미지를 canvas로 그림 |
+| `kakao-share.ts` | 카카오 JavaScript SDK를 불러와 카카오톡 공유 카드를 보냄 |
+| `shared-pages.tsx` | 로그인 없이 여는 `/s/:token` 답하기 화면과 고객의 카카오톡으로 보낸 상담 화면 |
 | `received-consultations.tsx` | 디자이너가 받은 상담 목록·상세·답변 |
 | `consultation-conversation.tsx` | 보낸·받은 상담 상세의 메시지 목록·보내기·읽음 표시 |
 | `consultation-review.tsx` | 상담 후기 쓰기·고치기·지우기, 받은 상담의 후기, 디자이너 프로필의 후기 목록 |

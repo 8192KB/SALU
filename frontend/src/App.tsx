@@ -96,6 +96,13 @@ const FeedbackWrite = lazy(() => feedback().then((module) => ({ default: module.
 const FeedbackComplete = lazy(() =>
   feedback().then((module) => ({ default: module.FeedbackComplete })),
 );
+const shared = () => import('./shared-pages');
+const SharedRequestPage = lazy(() =>
+  shared().then((module) => ({ default: module.SharedRequestPage })),
+);
+const SharedConsultationPage = lazy(() =>
+  shared().then((module) => ({ default: module.SharedConsultationPage })),
+);
 const MyPosts = lazy(() => community().then((module) => ({ default: module.MyPosts })));
 const ReceivedComplete = lazy(() =>
   import('./received-consultations').then((module) => ({ default: module.ReceivedComplete })),
@@ -286,7 +293,7 @@ function Layout() {
         <SessionNotice compact />
       )}
       <Dialog open={exitTo !== null} title="예시 체험을 끝낼까요?" onClose={() => setExitTo(null)}>
-        <p>체험 중 작성한 기록과 상담 요청은 저장되지 않고 사라져요. 내 기록은 그대로 있어요.</p>
+        <p>체험 중 작성한 기록과 상담 요청은 저장되지 않고 사라져요.</p>
         <div className="dialog-actions">
           <button type="button" className="button" onClick={() => setExitTo(null)}>
             계속 체험
@@ -456,6 +463,7 @@ function PageRoutes({
           <Route path="consultations/received/:id" element={<ReceivedDetail />} />
           <Route path="consultations/received/:id/complete" element={<ReceivedComplete />} />
           <Route path="consultations/new" element={<ConsultationNew />} />
+          <Route path="consultations/shared/:id" element={<SharedConsultationPage />} />
           <Route path="consultations/:id/complete" element={<ConsultationComplete />} />
           <Route path="consultations/:id/review" element={<ReviewWrite />} />
           <Route path="consultations/:id/review/complete" element={<ReviewComplete />} />
@@ -500,6 +508,15 @@ function AccountScopedPrototype() {
               </PrototypeProvider>
             }
           />
+          {/* 카카오톡 링크를 받은 디자이너 화면. 앱 메뉴 없이 로그인 없이 엶(docs/share-api.md) */}
+          <Route
+            path="/s/:token"
+            element={
+              <Suspense fallback={<Loading>상담 요청을 불러오고 있어요.</Loading>}>
+                <SharedRequestPage />
+              </Suspense>
+            }
+          />
           <Route
             path="/*"
             element={
@@ -530,7 +547,7 @@ class AppBoundary extends Component<{ children: ReactNode }, { failed: boolean }
             <Icon name="warning" size={30} />
           </span>
           <h1>화면을 보여 주지 못했어요</h1>
-          <p>잠시 문제가 생겼어요. 저장한 기록은 그대로 있어요. 새로고침하면 다시 불러와요.</p>
+          <p>잠시 문제가 생겼어요. 새로고침하면 다시 불러와요.</p>
           <div className="error-actions">
             <button
               type="button"

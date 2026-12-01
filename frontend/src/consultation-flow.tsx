@@ -27,10 +27,11 @@ import type {
   ConsultationRepository,
   ConsultationThread,
 } from './consultation-store';
-import { AREAS, INTENTS } from './prototype/types';
 import type { DesignerProfile, PrototypeState, RequestPreview } from './prototype/types';
 import { cutTitle, displayDate, sentTime, shortTime } from './prototype/dates';
-import { materialSummary, photoOrigin, previewUrl, recordsForAi } from './prototype/request-flow';
+import { photoOrigin, previewUrl, recordsForAi } from './prototype/request-flow';
+import { ShareHistoryCard, shareActivity, useSentShares } from './shared-pages';
+import { previewSummary, requestFromPreview } from './prototype/request-flow';
 import { MAX_CONSULTATION_PHOTOS } from './consultation-api';
 import { useAuth } from './auth/context';
 import { useLoginPath } from './auth/pages';
@@ -95,29 +96,35 @@ function attachmentFor(
       : [],
   };
 }
-// 준비 내용의 좋았던 점·경과를 한 줄씩. 디자이너가 어느 날 어느 부위 이야기인지 알 수 있게 함
-function previewSummary(preview: RequestPreview) {
-  return materialSummary(preview.cut.cutDate, preview.goodNote, preview.progress);
-}
-// 준비 내용의 원하는 점·집에서 손질·질문을 한 줄씩. 부위와 방향을 앞에 붙임
-function requestFromPreview(preview: RequestPreview) {
-  return [
-    ...preview.requests
-      .filter((value) => value.content.trim())
-      .map((value) => `${AREAS[value.area]}(${INTENTS[value.intent]}): ${value.content.trim()}`),
-    ...(preview.homeStyling.trim() ? [`집에서 손질: ${preview.homeStyling.trim()}`] : []),
-    ...(preview.additionalQuestion.trim() ? [`질문: ${preview.additionalQuestion.trim()}`] : []),
-  ]
-    .join('\n')
-    .slice(0, 2000);
-}
-// 목록의 한 줄 미리보기는 메신저처럼 내용만. requestFromPreview가 붙인 `부위(방향): ` 같은 머리말을 뺌
+// requestFromPreview가 줄 앞에 붙이는 머리말(`부위(방향): `, `집에서 손질: `, `질문: `). 미리보기와 카드 분리가 같은 기준을 씀
+const REQUEST_LABEL = /^(\S+\([^)\n]+\)|집에서 손질|질문): /;
+// 목록의 한 줄 미리보기는 메신저처럼 내용만. requestFromPreview가 붙인 머리말을 뺌
 export function requestPreview(request: string) {
   return request
     .split('\n')
-    .map((line) => line.replace(/^(\S+\([^)\n]+\)|집에서 손질|질문): /, '').trim())
+    .map((line) => line.replace(REQUEST_LABEL, '').trim())
     .filter(Boolean)
     .join(' ');
+}
+// 받은 요청을 머리말 기준 항목으로 나눔. 머리말 없는 줄은 앞 항목의 내용 이어서 붙이고, 직접 쓴 글은 머리말 없는 항목 하나가 됨
+export function parseRequestItems(request: string) {
+  const items: { label: string | null; text: string }[] = [];
+  for (const raw of request.split('\n')) {
+    const line = raw.trim();
+    // 머리말은 requestPreview와 같게 줄 원문에서 찾음(머리말만 있는 줄도 머리말로 셈)
+    const match = REQUEST_LABEL.exec(raw);
+    if (match) {
+      items.push({ label: match[1], text: raw.slice(match[0].length).trim() });
+    } else if (!line) {
+      continue;
+    } else if (items.length) {
+      const last = items[items.length - 1];
+      last.text = last.text ? `${last.text}\n${line}` : line;
+    } else {
+      items.push({ label: null, text: line });
+    }
+  }
+  return items;
 }
 // 사진이 한 장 이하면 옆에, 여러 장이면 글 아래에 어느 때 사진인지와 함께 나란히 보여 줌
 export function AttachmentCard({
@@ -185,9 +192,9 @@ export function useConsultationAccess() {
   if (example || state.status === 'authenticated') return null;
   if (state.status === 'checking') return <Loading>로그인 상태를 확인하고 있어요.</Loading>;
   const copy = {
-    prototype: ['예시 화면을 보는 중이에요', '상담 흐름은 예시 체험에서 볼 수 있어요.'],
-    unavailable: ['연결할 수 없어요', '연결이 돌아오면 상담을 이어서 볼 수 있어요.'],
-    guest: ['로그인이 필요해요', '로그인하면 보낸 상담과 받은 상담을 이어서 볼 수 있어요.'],
+    prototype: ['예시 화면을 보는 중이에요', '상담 흐름은 예시 체험에 있어요.'],
+    unavailable: ['연결할 수 없어요', '연결되면 상담을 다시 불러와요.'],
+    guest: ['로그인이 필요해요', '보낸 상담과 받은 상담은 로그인한 뒤에 보여요.'],
   }[state.status];
   return (
     <section className="consultation-soft-panel">
@@ -405,7 +412,7 @@ export function ConsultationNew() {
     return (
       <Missing
         title="상담 요청을 연결하고 있어요"
-        message="현재는 커트 기록과 개인 준비 내용을 보관할 수 있어요."
+        message="지금은 커트 기록과 개인 준비 내용만 보관해요."
       />
     );
   if (access)
@@ -656,7 +663,7 @@ function ConsultationForm({
             </dl>
           )}
           <p className="consultation-privacy">
-            첨부한 기록과 요청은 {designer.name} 디자이너만 볼 수 있어요.
+            첨부한 기록과 요청은 {designer.name} 디자이너에게만 보여요.
             {fee > 0 && (
               <>
                 <br />
@@ -774,11 +781,16 @@ export function ConsultationList() {
   const mode = useWorkspace();
   useLiveRefresh(access ? undefined : repository?.refresh, consultationEvent());
   const received = useReceivedSummary(!access && mode !== 'example' && Boolean(repository?.server));
+  // 카카오톡 링크로 보낸 요청. 링크에서 온 답은 알림 신호로만 알 수 있음(docs/share-api.md)
+  const { shares, reload: reloadShares } = useSentShares(
+    !access && mode !== 'example' && Boolean(repository?.server),
+  );
+  useLiveRefresh(access ? undefined : reloadShares, (event) => event.type === 'NOTIFICATION');
   if (!repository)
     return (
       <Missing
         title="상담 내역을 연결하고 있어요"
-        message="현재는 커트 기록과 개인 준비 내용을 보관할 수 있어요."
+        message="지금은 커트 기록과 개인 준비 내용만 보관해요."
       />
     );
   const loading = state.loaded === false;
@@ -805,28 +817,21 @@ export function ConsultationList() {
         access
       ) : loading ? (
         <Loading>상담 내역을 불러오고 있어요.</Loading>
-      ) : state.threads.length ? (
+      ) : state.threads.length || shares.length ? (
         <div className="consultation-history">
-          {byLatest(state.threads).map((thread) => (
-            <Link
-              className="consultation-history-card"
-              key={thread.id}
-              to={`/consultations/${thread.id}`}
-            >
-              <div className="consultation-history-heading">
-                <Avatar name={thread.designer.name} src={thread.designer.avatarUrl} />
-                <h2>{thread.designer.name} 디자이너</h2>
-                <UnreadBadge count={thread.unreadCount} />
-                <ConsultationStatus status={thread.status} />
-              </div>
-              {/* 목록은 메신저처럼 한 줄씩. 요청 전문과 첨부 기록은 상세에서 */}
-              <p>{requestPreview(thread.request)}</p>
-              <div className="consultation-history-foot">
-                <span>{cutTitle(thread.attachment.cutDate, thread.attachment.service)}</span>
-                <LatestTime sentAt={thread.sentAt} lastMessageAt={thread.lastMessageAt} />
-              </div>
-            </Link>
-          ))}
+          {/* 카카오톡으로 보낸 요청도 마지막 답(없으면 보낸 시각) 기준으로 같은 줄에 섞음 */}
+          {[
+            ...byLatest(state.threads).map((thread) => ({
+              time: thread.lastMessageAt ?? thread.sentAt,
+              node: <ThreadCard key={thread.id} thread={thread} />,
+            })),
+            ...shares.map((share) => ({
+              time: shareActivity(share),
+              node: <ShareHistoryCard key={share.id} share={share} />,
+            })),
+          ]
+            .sort((a, b) => b.time.localeCompare(a.time))
+            .map((entry) => entry.node)}
         </div>
       ) : (
         !state.error && (
@@ -855,7 +860,9 @@ export function ConsultationList() {
             // 잠그면 누른 버튼에서 초점이 빠지므로 불러오는 중임만 알리고 두 번 누름은 무시함
             aria-busy={state.loading}
             onClick={() => {
-              if (!state.loading) void repository.refresh?.();
+              if (state.loading) return;
+              void repository.refresh?.();
+              void reloadShares();
             }}
           >
             {state.loading ? '불러오는 중' : '목록 새로고침'}
@@ -872,7 +879,25 @@ const statusLabels = {
   ANSWERED: '답변 도착',
   CANCELED: '취소됨',
 };
-function ConsultationStatus({ status }: { status: ConsultationThread['status'] }) {
+function ThreadCard({ thread }: { thread: ConsultationThread }) {
+  return (
+    <Link className="consultation-history-card" to={`/consultations/${thread.id}`}>
+      <div className="consultation-history-heading">
+        <Avatar name={thread.designer.name} src={thread.designer.avatarUrl} />
+        <h2>{thread.designer.name} 디자이너</h2>
+        <UnreadBadge count={thread.unreadCount} />
+        <ConsultationStatus status={thread.status} />
+      </div>
+      {/* 목록은 메신저처럼 한 줄씩. 요청 전문과 첨부 기록은 상세에서 */}
+      <p>{requestPreview(thread.request)}</p>
+      <div className="consultation-history-foot">
+        <span>{cutTitle(thread.attachment.cutDate, thread.attachment.service)}</span>
+        <LatestTime sentAt={thread.sentAt} lastMessageAt={thread.lastMessageAt} />
+      </div>
+    </Link>
+  );
+}
+export function ConsultationStatus({ status }: { status: ConsultationThread['status'] }) {
   const filled = status === 'ANSWERED' || status === 'PAYMENT_PENDING';
   return (
     <span className={filled ? 'consultation-status filled' : 'consultation-status'}>
@@ -982,7 +1007,7 @@ export function ConsultationDetail() {
           emptyMessage={
             thread.reply
               ? '답변을 보고 더 묻고 싶은 점이 있으면 메시지로 보내 주세요.'
-              : '디자이너가 답변하면 화면 맨 위에 보여요. 그 전에도 더 전할 내용을 보낼 수 있어요.'
+              : '디자이너가 답변하면 화면 맨 위에 보여요.'
           }
           answerAt={thread.reply?.repliedAt}
         />

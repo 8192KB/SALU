@@ -20,7 +20,8 @@ export type NotificationType =
   | 'COMMUNITY_COMMENT'
   | 'COMMUNITY_POST_HIDDEN'
   | 'COMMUNITY_COMMENT_HIDDEN'
-  | 'COMMUNITY_SUSPENDED';
+  | 'COMMUNITY_SUSPENDED'
+  | 'SHARE_REPLIED';
 const TYPES: NotificationType[] = [
   'CONSULTATION_REQUESTED',
   'CONSULTATION_ANSWERED',
@@ -30,6 +31,7 @@ const TYPES: NotificationType[] = [
   'COMMUNITY_POST_HIDDEN',
   'COMMUNITY_COMMENT_HIDDEN',
   'COMMUNITY_SUSPENDED',
+  'SHARE_REPLIED',
 ];
 export type Notification = {
   id: number;
@@ -94,6 +96,14 @@ function describe(item: Notification, sent: Set<string> | null) {
       };
     case 'COMMUNITY_SUSPENDED':
       return { text: '커뮤니티 글과 댓글 쓰기가 제한됐어요', to: '/community/mine' };
+    // 카카오톡 링크에서 답한 디자이너는 회원이 아니라 적은 이름만 있음
+    case 'SHARE_REPLIED':
+      return {
+        text: item.actorName
+          ? `${item.actorName} 디자이너가 카카오톡 링크에서 답했어요`
+          : '디자이너가 카카오톡 링크에서 답했어요',
+        to: `/consultations/shared/${path(item.targetId)}`,
+      };
   }
 }
 
@@ -295,14 +305,14 @@ export function NotificationList() {
           {example ? (
             <>
               <h2>예시 체험에는 알림이 없어요</h2>
-              <p>로그인하면 새 상담과 메시지를 알림으로 받을 수 있어요.</p>
+              <p>새 상담과 메시지 알림은 로그인한 뒤에 와요.</p>
             </>
           ) : state.status === 'checking' ? (
             <Loading>로그인 상태를 확인하고 있어요.</Loading>
           ) : (
             <>
               <h2>로그인이 필요해요</h2>
-              <p>로그인하면 새 상담과 메시지를 알림으로 받을 수 있어요.</p>
+              <p>새 상담과 메시지 알림은 로그인한 뒤에 와요.</p>
               <Link className="button primary" to={loginPath}>
                 로그인
               </Link>

@@ -37,6 +37,7 @@ import type {
   RequestItem,
 } from './prototype/types';
 import { cutTitle, daysAfter, displayDate, otherYear } from './prototype/dates';
+import { KakaoGlyph, ShareSheet } from './share-sheet';
 import { RequestDraftHelper } from './ai-assist';
 import { SpecialtyChoices, isSpecialty, recommend } from './designer-specialties';
 import { chargedFee, won } from './payment';
@@ -688,7 +689,7 @@ export function MaterialsPage() {
                     <time dateTime={cut.cutDate}>{otherYear(cut.cutDate)}</time>
                   )}
                   <h2>{cutTitle(cut.cutDate, cut.service)}</h2>
-                  <p>{cut.goodNote || '당일 기록과 경과를 참고할 수 있어요.'}</p>
+                  <p>{cut.goodNote || '남긴 메모가 없어요.'}</p>
                 </div>
                 <Icon name="arrow" />
               </Link>
@@ -697,7 +698,7 @@ export function MaterialsPage() {
         ) : (
           <section className="record-empty">
             <h2>먼저 커트 기록을 남겨 주세요</h2>
-            <p>날짜와 좋았던 점만 간단히 적어도 시작할 수 있어요.</p>
+            <p>날짜와 좋았던 점부터 적어요.</p>
             {/* 디자이너를 골라 왔으면 기록을 남긴 뒤 완료 화면에서 그 디자이너 상담으로 이어감 */}
             <Link
               className="button primary"
@@ -850,8 +851,8 @@ export function MaterialsPage() {
                   {eligibleCount
                     ? '사진 없이 메모나 경과를 골라도 돼요.'
                     : designer
-                      ? '고를 자료가 없어도 커트 날짜와 시술로 상담을 신청할 수 있어요.'
-                      : '고를 자료가 없어도 원하는 점만 적을 수 있어요.'}
+                      ? '고를 자료가 없으면 커트 날짜와 시술만 보내요.'
+                      : '고를 자료가 없으면 원하는 점만 적어요.'}
                 </p>
               </div>
             )}
@@ -1261,6 +1262,9 @@ export function PreviewPage() {
   const navigate = useNavigate();
   const directory = useDirectory(state);
   const { state: consultations, repository } = useConsultations();
+  // 카카오톡 보내기 창. 훅이라 준비를 못 찾는 반환보다 앞에 둠
+  const [sharing, setSharing] = useState(false);
+  const example = useWorkspace() === 'example';
   // 새로고침 뒤에는 보낸 상담을 아직 안 받았으므로 이 준비로 보낸 상담이 있으면 받아 와 표시함
   const sentBefore = Boolean(id && consultations.sentFrom?.[id]?.length);
   useEffect(() => {
@@ -1400,39 +1404,78 @@ export function PreviewPage() {
                 디자이너 선택하기 <Icon name="arrow" />
               </Link>
             )}
-            {/* 주 버튼 하나 아래에 보조 길을 같은 모양의 글자 링크로 모음. 목록으로는 위의 뒤로 링크가 맡음 */}
-            <div className="preview-secondary-actions">
-              {target && (
-                <Link className="text-link" to={`/designers?${designerQuery}&all=1`}>
-                  다른 디자이너 선택
-                </Link>
-              )}
-              {/* 고치다 만 초안이 있으면 이어 씀. 원하는 점 적기부터 열고 자료는 그 화면에서 다시 고름 */}
-              <button
-                type="button"
-                className="text-link"
-                onClick={() => {
-                  const draft = requestDrafts[preview.id] ?? editDraft(preview);
-                  setRequestDraft(draft);
-                  navigate(requestUrl(draft));
-                }}
-              >
-                {requestDrafts[preview.id] &&
-                draftContent(requestDrafts[preview.id]!) !== draftContent(editDraft(preview))
-                  ? '고치던 내용 이어쓰기'
-                  : '준비 고치기'}
-              </button>
-              <Link
-                className="text-link"
-                to={`/records/${preview.cut.id}?preview=${encodeURIComponent(preview.id)}`}
-              >
-                원본 기록 보기
-              </Link>
-            </div>
+            {/* 예시 체험은 링크를 만들 수 없어 카카오톡 길을 두지 않음 */}
+            {!example && (
+              <>
+                {/* SALU 상담 신청과 같은 무게의 다른 길. SALU에 없는 디자이너에게 링크로 보내 답을 받음(docs/share-api.md) */}
+                <div className="send-divider" aria-hidden="true">
+                  <span>또는</span>
+                </div>
+                <button type="button" className="send-option" onClick={() => setSharing(true)}>
+                  <span className="send-option-mark">
+                    <KakaoGlyph size={22} />
+                  </span>
+                  <span className="send-option-text">
+                    <strong>카카오톡으로 보내기</strong>
+                    <span>SALU에 없는 디자이너에게 링크로 보내요</span>
+                  </span>
+                  <span className="send-option-chevron">
+                    <Icon name="back" size={18} />
+                  </span>
+                </button>
+              </>
+            )}
             {sent.length > 0 && <p className="form-note">고쳐도 이미 보낸 상담은 바뀌지 않아요.</p>}
+          </section>
+          {/* 보내는 일과 고치는 일을 나눔. 목록으로는 위의 뒤로 링크가 맡음 */}
+          <section className="panel preview-tools" aria-labelledby="preview-tools-title">
+            <h2 id="preview-tools-title">준비 손보기</h2>
+            <ul>
+              <li>
+                {/* 고치다 만 초안이 있으면 이어 씀. 원하는 점 적기부터 열고 자료는 그 화면에서 다시 고름 */}
+                <button
+                  type="button"
+                  className="tool-row"
+                  onClick={() => {
+                    const draft = requestDrafts[preview.id] ?? editDraft(preview);
+                    setRequestDraft(draft);
+                    navigate(requestUrl(draft));
+                  }}
+                >
+                  <Icon name="edit" />
+                  <span>
+                    {requestDrafts[preview.id] &&
+                    draftContent(requestDrafts[preview.id]!) !== draftContent(editDraft(preview))
+                      ? '고치던 내용 이어쓰기'
+                      : '준비 고치기'}
+                  </span>
+                  <Icon name="back" size={18} />
+                </button>
+              </li>
+              {target && (
+                <li>
+                  <Link className="tool-row" to={`/designers?${designerQuery}&all=1`}>
+                    <Icon name="user" />
+                    <span>다른 디자이너 선택</span>
+                    <Icon name="back" size={18} />
+                  </Link>
+                </li>
+              )}
+              <li>
+                <Link
+                  className="tool-row"
+                  to={`/records/${preview.cut.id}?preview=${encodeURIComponent(preview.id)}`}
+                >
+                  <Icon name="cut" />
+                  <span>원본 기록 보기</span>
+                  <Icon name="back" size={18} />
+                </Link>
+              </li>
+            </ul>
           </section>
         </aside>
       </div>
+      <ShareSheet preview={preview} open={sharing} onClose={() => setSharing(false)} />
     </>
   );
 }

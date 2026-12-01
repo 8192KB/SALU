@@ -23,6 +23,7 @@ import {
   AttachmentCard,
   byLatest,
   LatestTime,
+  parseRequestItems,
   requestPreview,
   UnreadBadge,
   useConsultationAccess,
@@ -58,7 +59,7 @@ function ExampleNotice() {
       />
       <section className="consultation-soft-panel">
         <h2>예시 체험에서는 받은 상담을 볼 수 없어요</h2>
-        <p>디자이너 프로필을 등록한 계정으로 로그인하면 받은 상담을 확인할 수 있어요.</p>
+        <p>받은 상담은 디자이너 프로필을 등록한 계정으로 로그인해야 보여요.</p>
       </section>
     </div>
   );
@@ -146,7 +147,7 @@ export function ReceivedList() {
               </>
             ) : (
               <>
-                <p>디자이너 프로필을 공개로 등록하면 고객이 상담을 보낼 수 있어요.</p>
+                <p>디자이너 프로필을 공개로 등록하면 고객에게 보여요.</p>
                 <Link className="button" to="/account/designer">
                   디자이너 프로필 등록
                 </Link>
@@ -173,6 +174,33 @@ export function ReceivedList() {
   );
 }
 
+// 준비 내용에서 온 요청은 부위별 카드로, 직접 쓴 글은 예전처럼 한 덩어리로 보여 줌
+export function RequestCards({ request }: { request: string }) {
+  const items = parseRequestItems(request);
+  if (!items.some((value) => value.label)) return <p className="consultation-message">{request}</p>;
+  return (
+    <ul className="request-cards">
+      {items.map((value, index) => (
+        <li key={index}>
+          {value.label && <RequestLabel label={value.label} />}
+          {value.text && <p>{value.text}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+// 고객의 준비 내용 화면과 같게 `옆머리 물어보기`처럼 부위와 방향을 나눠 보여 주고, 질문은 같은 이름 `추가 질문`으로 씀
+function RequestLabel({ label }: { label: string }) {
+  const area = /^(.+)\(([^)]+)\)$/.exec(label);
+  if (area)
+    return (
+      <h3>
+        {area[1]}
+        <span className="request-chip">{area[2]}</span>
+      </h3>
+    );
+  return <h3>{label === '질문' ? '추가 질문' : label}</h3>;
+}
 export function ReceivedDetail() {
   const { id = '' } = useParams();
   const example = useWorkspace() === 'example';
@@ -274,7 +302,7 @@ export function ReceivedDetail() {
         setNotice(
           current?.status === 'CANCELED'
             ? '고객이 취소한 상담이라 답변을 보낼 수 없어요.'
-            : '이미 답변한 상담이에요. 저장된 답변은 대화에서 볼 수 있어요.',
+            : '이미 답변한 상담이에요. 저장된 답변은 대화에 있어요.',
         );
       } else
         setError(
@@ -297,7 +325,7 @@ export function ReceivedDetail() {
       </div>
       <section className="consultation-soft-panel">
         <h2>받은 요청</h2>
-        <p className="consultation-message">{item.request}</p>
+        <RequestCards request={item.request} />
         <time dateTime={item.sentAt} title={sentTime(item.sentAt)}>
           {shortTime(item.sentAt)}
         </time>

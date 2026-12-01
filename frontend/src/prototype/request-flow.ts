@@ -1,7 +1,7 @@
 import { getPublicDesigner } from '../directory-cache';
 import { newId } from './ids';
 import { cutTitle, daysAfter } from './dates';
-import { AREAS } from './types';
+import { AREAS, INTENTS } from './types';
 import type {
   Area,
   CutRecord,
@@ -223,4 +223,21 @@ export function materialSummary(
 // AI가 되물을 질문을 고를 때 함께 보는 기록. 디자이너에게 보낼 첨부와 같은 내용(docs/ai-api.md)
 export function recordsForAi(cutDate: string, service: string, summary: string) {
   return `${cutTitle(cutDate, service)}\n${summary}`.slice(0, 3000);
+}
+
+// 준비 내용의 좋았던 점·경과를 한 줄씩. 디자이너가 어느 날 어느 부위 이야기인지 알 수 있게 함
+export function previewSummary(preview: RequestPreview) {
+  return materialSummary(preview.cut.cutDate, preview.goodNote, preview.progress);
+}
+// 준비 내용의 원하는 점·집에서 손질·질문을 한 줄씩. 부위와 방향을 앞에 붙임
+export function requestFromPreview(preview: RequestPreview) {
+  return [
+    ...preview.requests
+      .filter((value) => value.content.trim())
+      .map((value) => `${AREAS[value.area]}(${INTENTS[value.intent]}): ${value.content.trim()}`),
+    ...(preview.homeStyling.trim() ? [`집에서 손질: ${preview.homeStyling.trim()}`] : []),
+    ...(preview.additionalQuestion.trim() ? [`질문: ${preview.additionalQuestion.trim()}`] : []),
+  ]
+    .join('\n')
+    .slice(0, 2000);
 }

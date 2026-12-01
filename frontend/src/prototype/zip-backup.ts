@@ -135,8 +135,6 @@ export async function importZip(file: File): Promise<{ bundle: Bundle; assets: A
     if (ids.size || paths.size !== assets.length + 2) throw new Error('missing or extra photo');
     return { bundle, assets };
   } catch {
-    throw new Error(
-      '백업 파일이 손상됐거나 지원하지 않는 형식이에요. 다른 파일을 선택해 주세요. 기존 기록은 그대로 있어요.',
-    );
+    throw new Error('백업 파일이 손상됐거나 지원하지 않는 형식이에요. 다른 파일을 선택해 주세요.');
   }
 }

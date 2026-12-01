@@ -44,7 +44,7 @@ export function HomePage() {
             <Icon name="cut" size={24} />
             <div>
               <h3>커트한 날을 기록해요</h3>
-              <p>날짜와 좋았던 점부터 간단히 남겨 보세요.</p>
+              <p>날짜와 좋았던 점부터 적어요.</p>
             </div>
           </li>
           <li>
@@ -53,14 +53,14 @@ export function HomePage() {
               <h3>
                 변화가 느껴지면 경과를 남겨요 <small>선택</small>
               </h3>
-              <p>집에서 손질하며 느낀 점을 이어 적어 보세요.</p>
+              <p>집에서 손질하며 느낀 점을 이어 적어요.</p>
             </div>
           </li>
           <li>
             <Icon name="chat" size={24} />
             <div>
               <h3>다음 커트에서 원하는 점을 정리해요</h3>
-              <p>지난 기록을 보며 유지할 점과 바꿀 점을 정리해 보세요.</p>
+              <p>지난 기록을 보며 유지할 점과 바꿀 점을 정리해요.</p>
             </div>
           </li>
           <li>
@@ -69,7 +69,7 @@ export function HomePage() {
               <h3>
                 정리한 내용으로 디자이너에게 상담해요 <small>선택</small>
               </h3>
-              <p>디자이너의 답변은 상담 내역에서 볼 수 있어요.</p>
+              <p>디자이너의 답변은 상담 내역에 와요.</p>
             </div>
           </li>
         </ol>

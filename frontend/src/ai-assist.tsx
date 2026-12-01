@@ -314,7 +314,7 @@ export function AiChatPage() {
     <PageHeading
       title="AI 상담"
       back={<BackLink to="/more">더보기</BackLink>}
-      description="계정에 저장한 내 기록을 보고 손질 방법과 다음 커트 때 말할 점을 알려 드려요."
+      description="계정에 저장한 내 기록을 보고 손질 방법과 다음 커트 때 말할 점을 답해요."
     />
   );
   if (mode === 'example' || state.status !== 'authenticated' || enabled !== true)
@@ -330,7 +330,7 @@ export function AiChatPage() {
           ) : state.status !== 'authenticated' ? (
             <>
               <h2>로그인이 필요해요</h2>
-              <p>로그인하면 계정에 저장한 내 기록을 보고 AI가 답해 드려요.</p>
+              <p>AI 상담은 로그인한 계정에 저장한 기록을 보고 답해요.</p>
               <Link className="button primary" to={loginPath}>
                 로그인
               </Link>
@@ -399,7 +399,7 @@ export function AiChatPage() {
       </p>
       {turns.length === 0 ? (
         <section className="ai-chat-examples" aria-labelledby="ai-chat-examples">
-          <h2 id="ai-chat-examples">이렇게 물어볼 수 있어요</h2>
+          <h2 id="ai-chat-examples">질문 예시</h2>
           <ul>
             {EXAMPLES.map((example) => (
               <li key={example}>

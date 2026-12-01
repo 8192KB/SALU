@@ -350,7 +350,7 @@ export class ServerConsultationRepository extends MemoryConsultationRepository {
       void this.refresh();
   }
   private account() {
-    if (!this.member?.storageContext) throw new Error('로그인 후 상담을 이용할 수 있어요.');
+    if (!this.member?.storageContext) throw new Error('상담은 로그인이 필요해요.');
     return this.member;
   }
   private upsert(thread: ConsultationThread) {

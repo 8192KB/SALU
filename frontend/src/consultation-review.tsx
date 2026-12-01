@@ -188,7 +188,7 @@ export function ConsultationReviewPanel({
       ) : (
         <>
           <h2>{consultation.designerName} 디자이너의 상담은 어땠나요?</h2>
-          <p>남긴 후기는 디자이너 프로필에서 다른 고객도 볼 수 있어요.</p>
+          <p>남긴 후기는 디자이너 프로필에서 다른 고객에게도 보여요.</p>
           <Link className="button" to={`/consultations/${id}/review`}>
             후기 남기기
           </Link>
@@ -351,7 +351,7 @@ export function ReviewWrite() {
     return (
       <div className="consultation-screen">
         <PageHeading title="후기 남기기" back={back} />
-        <ErrorState nested kind="login" message="로그인하면 보낸 상담에 후기를 남길 수 있어요." />
+        <ErrorState nested kind="login" message="후기를 남기려면 로그인이 필요해요." />
       </div>
     );
   if (!consultation)
@@ -372,7 +372,7 @@ export function ReviewWrite() {
           nested
           kind="denied"
           title="상담을 보낸 회원만 후기를 남길 수 있어요"
-          message="받은 상담에서 고객이 남긴 후기를 볼 수 있어요."
+          message="고객이 남긴 후기는 받은 상담에 보여요."
         />
       </div>
     );

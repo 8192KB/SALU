@@ -387,7 +387,7 @@ export function DirectoryEditor() {
               {addingSalon ? (
                 <div className="salon-inline" role="group" aria-labelledby="salon-inline-heading">
                   <h3 id="salon-inline-heading">목록에 없는 매장 등록</h3>
-                  <p className="form-note">등록한 매장은 다른 사용자도 선택할 수 있어요.</p>
+                  <p className="form-note">등록한 매장은 다른 사용자에게도 보여요.</p>
                   {mapAvailable && (
                     <div className="salon-address">
                       <span className="field-label">주소</span>

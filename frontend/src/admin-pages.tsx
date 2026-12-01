@@ -569,7 +569,7 @@ export function AdminMember() {
     try {
       await liftSanction(lifting.id);
       setLifting(null);
-      notify('제재를 풀었어요. 바로 글과 댓글을 쓸 수 있어요');
+      notify('제재를 풀었어요');
       await load();
     } catch (failure) {
       setLifting(null);

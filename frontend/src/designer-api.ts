@@ -29,7 +29,7 @@ export type Affiliation = {
 export type ReviewInput = { rating: number; content: string };
 
 const reviewMessages: Record<string, string> = {
-  AUTHENTICATION_REQUIRED: '로그인 후 후기를 남길 수 있어요.',
+  AUTHENTICATION_REQUIRED: '후기를 남기려면 로그인이 필요해요.',
   INVALID_REQUEST: '별점을 고르고 후기를 1,000자 이내로 적어 주세요.',
   ACCESS_DENIED: '후기는 상담을 보낸 고객만 남기거나 지울 수 있어요.',
   RESOURCE_NOT_FOUND: '후기를 찾을 수 없어요.',

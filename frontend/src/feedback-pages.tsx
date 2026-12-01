@@ -64,9 +64,7 @@ export function FeedbackWrite() {
       writeTabDraft(draftKey, null);
       navigate('/feedback/complete', { replace: true, state: { celebrate: true } });
     } catch (failure) {
-      setError(
-        failure instanceof Error ? failure.message : '보내지 못했어요. 적은 내용은 그대로 있어요.',
-      );
+      setError(failure instanceof Error ? failure.message : '보내지 못했어요. 다시 보내 주세요.');
     } finally {
       setBusy(false);
     }

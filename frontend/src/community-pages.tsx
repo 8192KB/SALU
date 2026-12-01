@@ -98,7 +98,7 @@ function SuspendedNotice({ status }: { status: CommunityStatus }) {
       <h2>지금은 글과 댓글을 쓸 수 없어요</h2>
       <p>{suspendedUntil(status)} 이용이 제한돼요.</p>
       {status.reason && <p className="community-suspended-reason">제한 이유: {status.reason}</p>}
-      <p className="muted">글 읽기, 도움돼요, 신고, 내 글 지우기는 그대로 할 수 있어요.</p>
+      <p className="muted">글 읽기, 도움돼요, 신고, 내 글 지우기는 제한되지 않아요.</p>
     </section>
   );
 }
@@ -254,7 +254,7 @@ export function CommunityList() {
           <h2>{q || service || category ? '찾는 글이 없어요' : '아직 올라온 글이 없어요'}</h2>
           <p>
             {q || service || category
-              ? '검색어나 분류를 바꿔 보세요.'
+              ? '다른 검색어나 분류로 찾아 주세요.'
               : '내 커트 기록을 사례로 올리거나 궁금한 점을 물어보세요.'}
           </p>
           {(q || service || category) && (
@@ -496,7 +496,7 @@ function Comments({
     } catch (failure) {
       // 쓰는 사이 이용이 제한됐으면 기간·이유 안내로 바꿈
       if (suspendedError(failure)) void refresh();
-      setError(errorText(failure, '댓글을 보내지 못했어요. 적은 내용은 그대로 있어요.'));
+      setError(errorText(failure, '댓글을 보내지 못했어요. 다시 보내 주세요.'));
     } finally {
       refocus.current = true;
       setBusy(false);
@@ -567,9 +567,7 @@ function Comments({
       ) : (
         comments && (
           // 댓글을 쓸 수 없는 동안에는 첫 댓글을 권하지 않음
-          <p className="muted">
-            {member && !suspended ? '첫 댓글을 남겨 보세요.' : '아직 댓글이 없어요.'}
-          </p>
+          <p className="muted">아직 댓글이 없어요.</p>
         )
       )}
       {member && suspended ? (
@@ -604,7 +602,7 @@ function Comments({
         </form>
       ) : (
         <p className="muted">
-          <Link to={loginPath}>로그인</Link>하면 댓글을 남길 수 있어요.
+          댓글은 <Link to={loginPath}>로그인</Link>한 뒤에 남겨요.
         </p>
       )}
       <ReportDialog
@@ -996,7 +994,7 @@ export function CommunityWrite() {
         {heading}
         <section className="consultation-soft-panel">
           <h2>예시 체험에서는 글을 올릴 수 없어요</h2>
-          <p>로그인하면 내 커트 기록을 사례로 올리거나 고민을 물어볼 수 있어요.</p>
+          <p>글쓰기는 로그인이 필요해요.</p>
         </section>
       </div>
     );
@@ -1095,7 +1093,7 @@ export function CommunityWrite() {
     } catch (failure) {
       // 쓰는 사이 이용이 제한됐으면 기간·이유 안내로 바꿈
       if (suspendedError(failure)) void refresh();
-      setError(errorText(failure, '글을 올리지 못했어요. 적은 내용은 그대로 있어요.'));
+      setError(errorText(failure, '글을 올리지 못했어요. 다시 올려 주세요.'));
     } finally {
       setBusy(false);
     }
@@ -1292,7 +1290,7 @@ export function CommunityWrite() {
         <Alert message={error} />
         <div className="consultation-action">
           {!editing && (
-            <p className="consultation-privacy">글은 로그인하지 않은 사람도 볼 수 있어요.</p>
+            <p className="consultation-privacy">글은 로그인하지 않은 사람에게도 보여요.</p>
           )}
           <button type="submit" className="button primary full" disabled={busy} aria-busy={busy}>
             {busy
@@ -1381,7 +1379,7 @@ export function MyPosts() {
       ) : !member ? (
         <section className="consultation-soft-panel">
           <h2>로그인이 필요해요</h2>
-          <p>로그인하면 내가 올린 글과 숨겨진 글을 볼 수 있어요.</p>
+          <p>내 글은 로그인한 뒤에 보여요.</p>
           <Link className="button primary" to={loginPath}>
             로그인
           </Link>

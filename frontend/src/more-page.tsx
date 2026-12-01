@@ -65,9 +65,9 @@ export function MorePage() {
       {!member && (
         <section className="consultation-soft-panel">
           <p>
-            로그인하면 글쓰기, 찜, 알림을 쓸 수 있어요.
+            글쓰기, 찜, 알림은 로그인이 필요해요.
             <br />
-            커뮤니티 글은 로그인 없이 볼 수 있어요.
+            커뮤니티 글은 로그인 없이 보여요.
           </p>
           <Link className="button primary" to={loginPath}>
             로그인

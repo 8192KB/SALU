@@ -299,8 +299,7 @@ function cleanDrafts(drafts: Drafts, state: PrototypeState, cuts = new Set<strin
   };
 }
 const otherTabError = '다른 탭에서 기록이 바뀌었어요. 파일로 백업한 뒤 이 탭을 다시 열어 주세요.';
-const storageError = () =>
-  '기기에 저장하지 못했어요. 입력은 그대로 있어요. 저장 공간을 확인한 뒤 다시 시도해 주세요.';
+const storageError = () => '기기에 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 시도해 주세요.';
 
 export class PersonalStore {
   private view: StoreView = {

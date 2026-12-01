@@ -69,7 +69,7 @@ export const REPORT_REASONS: Record<ReportReason, string> = {
 
 // 화면 문구는 서버 message가 아니라 code로 정함
 const messages: Record<string, string> = {
-  AUTHENTICATION_REQUIRED: '로그인 후 이용할 수 있어요.',
+  AUTHENTICATION_REQUIRED: '로그인이 필요해요.',
   COMMUNITY_SUSPENDED: '이용이 제한된 계정이라 지금은 글과 댓글을 쓸 수 없어요.',
   ACCESS_DENIED: '내가 쓴 글이나 댓글만 고치거나 지울 수 있어요.',
   RESOURCE_NOT_FOUND: '글을 찾을 수 없어요. 지워졌거나 숨겨진 글일 수 있어요.',

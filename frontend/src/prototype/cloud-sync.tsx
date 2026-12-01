@@ -171,7 +171,7 @@ export function CloudSync() {
           const names = `${refusedNames.slice(0, 3).join(', ')}${refused > 3 ? ' 등' : ''}`;
           storage.markSyncError(
             photoRefused
-              ? `서버가 기록 ${refused}건(${names})의 사진을 받지 않았어요. 계정 사진은 모두 128 MiB까지 저장할 수 있어요. 기기 기록은 그대로 있으니 파일로 백업해 두세요. 다른 기록은 계속 저장해요.`
+              ? `서버가 기록 ${refused}건(${names})의 사진을 받지 않았어요. 계정 사진은 모두 합쳐 128 MiB까지예요. 이 기록은 파일로 백업해 두세요. 다른 기록은 계속 저장해요.`
               : `서버가 기록 ${refused}건(${names})을 받지 않았어요. 기기 기록은 그대로 있고, 그 기록을 고치면 다시 보내요. 다른 기록은 계속 저장해요.`,
           );
         } else if (unreadable)

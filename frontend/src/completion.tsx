@@ -69,7 +69,7 @@ export function Completion({
       ? undefined
       : storage && storage.scope !== 'guest'
         ? '이 기기에 저장했고 계정에도 자동으로 올려요.'
-        : '이 기기에만 저장했어요. 로그인하면 계정에도 보관할 수 있어요.');
+        : '이 기기에만 저장했어요.');
   return (
     <section className="preparation-complete" aria-label="저장 결과">
       <SuccessMark className="completion-check" celebrate={Boolean(location.state?.celebrate)} />

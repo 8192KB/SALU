@@ -111,7 +111,7 @@ function restoredMessage({ added, same }: { added: number; same: number }) {
   if (!added) return '백업 파일을 불러왔어요.';
   return same
     ? `기록 ${added}건을 추가했어요. 이미 있던 같은 기록 ${same}건은 건너뛰었어요.`
-    : `기록 ${added}건을 추가했어요. 기존 기록은 그대로 있어요.`;
+    : `기록 ${added}건을 추가했어요.`;
 }
 const RECORD_PATHS =
   /^\/(examples\/)?(records|requests|backup|auth\/complete|consultations\/(materials|request))(\/|$)/;
@@ -227,7 +227,7 @@ function PersonalBackupPage({
       {guest && (
         <section className="panel" id="guest-records">
           <h2>로그인 전에 남긴 기록</h2>
-          <p>계정으로 옮기면 다른 기기에서도 볼 수 있어요.</p>
+          <p>계정으로 옮기면 다른 기기에서도 보여요.</p>
           <GuestRecordList guest={guest} />
           <button
             type="button"
@@ -260,7 +260,7 @@ function PersonalBackupPage({
       <section className="panel">
         <h2>파일 백업</h2>
         <p>
-          기록과 사진을 ZIP 파일로 받아 둘 수 있어요.
+          기록과 사진을 ZIP 파일로 받아요.
           <br />
           복원해도 있던 기록은 지워지지 않아요.
         </p>
@@ -374,7 +374,7 @@ function PersonalBackupPage({
             title="복원한 작성 중인 내용을 지울까요?"
             onClose={() => setRemoveDraft(null)}
           >
-            <p>지운 내용은 되돌릴 수 없어요. 저장한 기록은 그대로 있어요.</p>
+            <p>지운 내용은 되돌릴 수 없어요.</p>
             <div className="dialog-actions">
               <button type="button" className="button" onClick={() => setRemoveDraft(null)}>
                 취소

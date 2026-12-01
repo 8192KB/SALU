@@ -104,9 +104,7 @@ export function RecordList() {
                   )}
                   <h3>{cutTitle(cut.cutDate, cut.service)}</h3>
                   <AreaChips areas={cut.areas} />
-                  <p className="card-note">
-                    {cut.goodNote || '커트 후 느낀 점을 이어서 남겨 보세요.'}
-                  </p>
+                  <p className="card-note">{cut.goodNote || '남긴 메모가 없어요.'}</p>
                   <div className="card-bottom">
                     <span>
                       경과 {state.progress.filter((entry) => entry.cutId === cut.id).length}건
@@ -124,7 +122,7 @@ export function RecordList() {
           <div className="record-empty">
             <Icon name="cut" size={28} />
             <h3>아직 남긴 커트 기록이 없어요</h3>
-            <p>날짜와 좋았던 점부터 남겨 보세요.</p>
+            <p>날짜와 좋았던 점부터 적어요.</p>
           </div>
         )}
         {/* 두 링크가 한 줄에 붙어 하나로 읽히지 않게 따로 줄을 나눔 */}
@@ -148,7 +146,7 @@ export function RecordList() {
       <aside className="sidebar journal-guide">
         <section className="panel">
           <h2>기록을 더 잘 남기는 방법</h2>
-          <p className="muted">말로 설명하기 어려운 부분을 사진과 기록으로 정리해 보세요.</p>
+          <p className="muted">말로 설명하기 어려운 부분을 사진과 기록으로 남겨요.</p>
           <div className="small-step">
             <b>1</b>
             <span>커트와 이후 변화 남기기</span>
@@ -340,7 +338,7 @@ function CutFormBody({
       setErrors(
         failure instanceof InputError
           ? failure.fields
-          : { form: '기록을 저장하지 못했어요. 입력은 그대로 있어요. 다시 시도해 주세요.' },
+          : { form: '기록을 저장하지 못했어요. 다시 시도해 주세요.' },
       );
       focusFirstError(form);
     } finally {
@@ -594,10 +592,10 @@ function CutFormBody({
             </div>
             {mode !== 'example' && (
               <>
-                <p className="form-note">목록에 없어도 매장과 담당자 이름을 직접 적을 수 있어요.</p>
+                <p className="form-note">목록에 없으면 매장과 담당자 이름을 직접 적어요.</p>
                 {directory.error && (
                   <div className="directory-error">
-                    <p role="status">{directory.error} 직접 입력한 내용은 저장할 수 있어요.</p>
+                    <p role="status">{directory.error} 매장과 담당자는 직접 적어 주세요.</p>
                     <button
                       className="text-link"
                       type="button"
@@ -648,8 +646,8 @@ function CutFormBody({
             {editingId
               ? '기록을 수정해도 이미 정리한 커트 준비 내용은 그대로 남아요.'
               : storage && storage.scope !== 'guest'
-                ? '계정에 자동으로 저장돼 다른 기기에서 로그인해도 볼 수 있어요.'
-                : '기기에 저장해 로그인 없이도 이어서 사용할 수 있어요.'}
+                ? '계정에 자동으로 저장돼 다른 기기에서 로그인해도 보여요.'
+                : '기기에 저장해 로그인 없이 이어서 써요.'}
           </p>
         )}
       </form>
@@ -727,7 +725,7 @@ function DeleteAction({
       await onDelete();
       setOpen(false);
     } catch {
-      setError('지우지 못했어요. 기록은 그대로 있어요. 다시 시도해 주세요.');
+      setError('지우지 못했어요. 다시 시도해 주세요.');
     } finally {
       setBusy(false);
     }
@@ -773,7 +771,7 @@ function SavedPhotos({ photos, cutDate }: { photos: RecordPhoto[]; cutDate: stri
             <DeleteAction
               label="사진 지우기"
               title="이 사진을 지울까요?"
-              message="기록과 이 기록으로 만든 준비 내용에서 빠지고 되돌릴 수 없어요. 이미 보낸 상담과 올린 글의 사진은 그대로예요."
+              message="기록과 이 기록으로 만든 준비 내용에서 빠지고 되돌릴 수 없어요. 이미 보낸 상담과 올린 글의 사진은 지워지지 않아요."
               onDelete={() => repository.deletePhoto(photo.id)}
             />
           </li>
@@ -856,7 +854,7 @@ export function RecordDetail() {
                 <AreaChips areas={cut.areas} />
                 {/* 비었을 때 안내는 적은 내용과 헷갈리지 않게 흐린 글자 */}
                 <p className={cut.goodNote ? 'card-note' : 'card-note muted'}>
-                  {cut.goodNote || '커트 당일 메모를 남겨 보세요.'}
+                  {cut.goodNote || '남긴 메모가 없어요.'}
                 </p>
                 <div className="detail-values">
                   {cut.salonName && <span>{cut.salonName}</span>}
@@ -902,7 +900,7 @@ export function RecordDetail() {
                   <p className="muted">
                     아직 경과를 남기지 않았어요.
                     <br />
-                    집에서 느낀 점을 이어서 적어 보세요.
+                    집에서 느낀 점을 이어서 적어요.
                   </p>
                 </section>
               )}
@@ -1003,7 +1001,7 @@ export function RecordDetail() {
             <section className="panel record-community">
               <h3>커뮤니티에 공유</h3>
               <p className="muted">
-                이 커트를 사례로 올리면 비슷한 고민을 가진 사람이 참고할 수 있어요.
+                이 커트를 사례 글로 올려요.
                 <br />
                 올릴 사진은 직접 골라요.
               </p>
@@ -1026,7 +1024,7 @@ export function RecordDetail() {
           <DeleteAction
             label="이 기록 지우기"
             title="이 기록을 지울까요?"
-            message="경과와 사진, 이 기록으로 만든 커트 준비까지 모두 지워지고 되돌릴 수 없어요. 이미 보낸 상담과 올린 글은 그대로예요."
+            message="경과와 사진, 이 기록으로 만든 커트 준비까지 모두 지워지고 되돌릴 수 없어요. 이미 보낸 상담과 올린 글에서는 지워지지 않아요."
             onDelete={async () => {
               deleting.current = true;
               try {
@@ -1104,7 +1102,7 @@ function ProgressFormBody({
       setErrors(
         failure instanceof InputError
           ? failure.fields
-          : { form: '경과를 저장하지 못했어요. 입력은 그대로 있어요. 다시 시도해 주세요.' },
+          : { form: '경과를 저장하지 못했어요. 다시 시도해 주세요.' },
       );
       focusFirstError(form);
     } finally {
@@ -1284,7 +1282,7 @@ function ProgressFormBody({
           <DeleteAction
             label="이 경과 지우기"
             title="이 경과를 지울까요?"
-            message="경과와 그 사진이 기록과 준비 내용에서 빠지고 되돌릴 수 없어요. 이미 보낸 상담과 올린 글은 그대로예요."
+            message="경과와 그 사진이 기록과 준비 내용에서 빠지고 되돌릴 수 없어요. 이미 보낸 상담과 올린 글에서는 지워지지 않아요."
             onDelete={async () => {
               await repository.deleteProgress(cut.id, editingId);
               clear();

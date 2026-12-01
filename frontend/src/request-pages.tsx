@@ -81,7 +81,7 @@ export function RequestList() {
           <section className="panel empty-request">
             <Icon name="chat" size={28} />
             <h3>다음 커트에서 어떻게 요청할까요?</h3>
-            <p className="muted">유지할 부분과 바꿀 부분, 물어볼 점을 정리해 보세요.</p>
+            <p className="muted">유지할 부분, 바꿀 부분, 물어볼 점을 미리 적어 둬요.</p>
             <Link
               className="button"
               to={state.cuts.length ? '/requests/materials' : '/records/new'}

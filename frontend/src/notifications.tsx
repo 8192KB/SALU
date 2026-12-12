@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useAuth } from './auth/context';
+import { useAuth, useMember } from './auth/context';
 import { directoryRequest } from './auth/api';
-import type { SessionMember } from './auth/api';
 import { listSentConsultations } from './consultation-api';
 import { Alert, BackLink, Icon, PageHeading, Loading } from './components';
 import { Link, useNavigate, useWorkspace } from './workspace';
@@ -129,11 +128,6 @@ async function fetchInbox(): Promise<Inbox> {
 async function fetchUnreadCount() {
   const body = await directoryRequest<{ count: number }>('/api/my/notifications/unread-count');
   return body && Number.isSafeInteger(body.count) ? body.count : 0;
-}
-
-function useMember(): SessionMember | null {
-  const { state } = useAuth();
-  return state.status === 'authenticated' ? state.member : null;
 }
 
 // 상담·글 상세를 보고 있으면 그 대상의 안 읽은 알림을 읽음으로 바꿈. 알림 목록을 거치지 않고 열어도

@@ -1,4 +1,4 @@
-import { ApiFailure, memberRequest } from './auth/api';
+import { ApiFailure, translateFailure, memberRequest } from './auth/api';
 import type { SessionMember } from './auth/api';
 
 // 상담 API 계약(docs/consultation-api.md)의 응답 모양
@@ -92,14 +92,6 @@ const messageMessages: Record<string, string> = {
   // 내용이 바뀌면 화면이 새 키를 만들어 같은 키 충돌은 거의 없음. 남는 409는 상담이 취소돼 대화가 닫힌 경우
   RESOURCE_CONFLICT: '상담이 취소돼 더는 메시지를 보낼 수 없어요.',
 };
-function translate(error: unknown, table: Record<string, string>): never {
-  if (error instanceof ApiFailure) {
-    const message =
-      table[error.code] ?? (error.status >= 500 ? '잠시 후 다시 시도해 주세요.' : error.message);
-    throw new ApiFailure(error.status, error.code, message);
-  }
-  throw error;
-}
 
 function isConsultation(value: unknown): value is Consultation {
   if (!value || typeof value !== 'object') return false;
@@ -155,21 +147,21 @@ export async function sendConsultation(
     );
     return await readOne(response);
   } catch (error) {
-    translate(error, sendMessages);
+    translateFailure(error, sendMessages);
   }
 }
 export async function listSentConsultations(member: SessionMember) {
   try {
     return await readList(await memberRequest('/api/my/sent-consultations', member));
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }
 export async function listReceivedConsultations(member: SessionMember) {
   try {
     return await readList(await memberRequest('/api/my/received-consultations', member));
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }
 export async function getConsultation(member: SessionMember, id: string) {
@@ -178,7 +170,7 @@ export async function getConsultation(member: SessionMember, id: string) {
       await memberRequest(`/api/consultations/${encodeURIComponent(id)}`, member),
     );
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }
 export async function replyConsultation(member: SessionMember, id: string, content: string) {
@@ -191,7 +183,7 @@ export async function replyConsultation(member: SessionMember, id: string, conte
       }),
     );
   } catch (error) {
-    translate(error, replyMessages);
+    translateFailure(error, replyMessages);
   }
 }
 
@@ -227,7 +219,7 @@ export async function confirmPayment(
       ),
     );
   } catch (error) {
-    translate(error, paymentMessages);
+    translateFailure(error, paymentMessages);
   }
 }
 export async function cancelConsultation(member: SessionMember, id: string) {
@@ -241,7 +233,7 @@ export async function cancelConsultation(member: SessionMember, id: string) {
       ),
     );
   } catch (error) {
-    translate(error, cancelMessages);
+    translateFailure(error, cancelMessages);
   }
 }
 
@@ -269,7 +261,7 @@ export async function listMessages(member: SessionMember, id: string, after?: nu
       throw new ApiFailure(0, 'INVALID_RESPONSE', '메시지를 읽지 못했어요. 다시 시도해 주세요.');
     return body;
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }
 // 응답을 못 받아 다시 보낼 때는 같은 clientKey를 써야 메시지가 한 번만 저장됨
@@ -294,7 +286,7 @@ export async function sendMessage(
       throw new ApiFailure(0, 'INVALID_RESPONSE', '보낸 메시지를 확인하지 못했어요.');
     return body;
   } catch (error) {
-    translate(error, messageMessages);
+    translateFailure(error, messageMessages);
   }
 }
 export async function markRead(member: SessionMember, id: string, messageId: number) {
@@ -305,6 +297,6 @@ export async function markRead(member: SessionMember, id: string, messageId: num
       body: JSON.stringify({ messageId }),
     });
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }

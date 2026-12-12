@@ -14,7 +14,7 @@ import {
 } from './components';
 import type { LoadProblem } from './components';
 import { CompletedSummary, Completion } from './completion';
-import { useAuth } from './auth/context';
+import { useMember } from './auth/context';
 import { ApiFailure, directoryRequest } from './auth/api';
 import { getConsultation, listReceivedConsultations, replyConsultation } from './consultation-api';
 import type { Consultation } from './consultation-api';
@@ -36,10 +36,6 @@ import { useReadNotifications } from './notifications';
 import { readTabDraft, writeTabDraft } from './tab-draft';
 
 // 디자이너가 받은 상담. 로그인한 실제 회원 화면이며 예시 체험과 섞지 않음
-function useMember() {
-  const { state } = useAuth();
-  return state.status === 'authenticated' ? state.member : null;
-}
 // 답변할 차례인 상담은 색을 채워 보낸 상담의 '답변 도착'처럼 눈에 띄게 함
 function Status({ item }: { item: Consultation }) {
   const waiting = item.status === 'REQUESTED';

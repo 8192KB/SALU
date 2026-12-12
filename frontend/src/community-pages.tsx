@@ -19,7 +19,7 @@ import { CompletedSummary, Completion } from './completion';
 import { Dialog } from './dialog';
 import { useFeedback } from './feedback';
 import { Link, useNavigate, useWorkspace } from './workspace';
-import { useAuth } from './auth/context';
+import { useAuth, useMember } from './auth/context';
 import { useLoginPath } from './auth/pages';
 import { ApiFailure } from './auth/api';
 import type { SessionMember } from './auth/api';
@@ -57,10 +57,6 @@ import { readTabDraft, useTabDraftText, writeTabDraft } from './tab-draft';
 const PAGE_SIZE = 30;
 const MAX_PHOTOS = 3;
 
-function useMember(): SessionMember | null {
-  const { state } = useAuth();
-  return state.status === 'authenticated' ? state.member : null;
-}
 const errorText = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;
 const suspendedError = (error: unknown) =>

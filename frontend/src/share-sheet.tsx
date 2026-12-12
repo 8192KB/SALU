@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { useAuth } from './auth/context';
+import { useMember } from './auth/context';
 import { useLoginPath } from './auth/pages';
 import { Dialog } from './dialog';
 import { Icon } from './components';
 import { Link, useWorkspace } from './workspace';
 import { markShareSent } from './share-api';
 import { sendKakaoCard } from './kakao-share';
-import { copyLink, prepareShare, saveImage, shareElsewhere } from './share-request';
+import { copyLink, expiryDate, prepareShare, saveImage, shareElsewhere } from './share-request';
 import type { PreparedShare } from './share-request';
-import { displayDate } from './prototype/dates';
 import type { RequestPreview } from './prototype/types';
 
 // 카카오 공식 말풍선 모양. 카카오 버튼은 브랜드 규정대로 노란 바탕(--kakao)에 검은 글자
@@ -34,10 +33,9 @@ export function ShareSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const { state } = useAuth();
   const mode = useWorkspace();
   const loginPath = useLoginPath();
-  const member = state.status === 'authenticated' ? state.member : null;
+  const member = useMember();
   const allowed = mode !== 'example' && Boolean(member);
   const [prepared, setPrepared] = useState<PreparedShare>();
   const [failure, setFailure] = useState('');
@@ -96,7 +94,7 @@ export function ShareSheet({
     });
   };
 
-  const expires = prepared ? displayDate(prepared.share.expiresAt.slice(0, 10)) : '';
+  const expires = prepared ? expiryDate(prepared.share.expiresAt) : '';
 
   return (
     <Dialog open={open} title="카카오톡으로 보내기" onClose={onClose} className="share-sheet">
@@ -146,14 +144,7 @@ export function ShareSheet({
                 onClick={() => {
                   if (!prepared?.kakao) return;
                   try {
-                    sendKakaoCard(prepared.kakao, {
-                      title: prepared.card.title,
-                      description: prepared.card.description,
-                      imageUrl: prepared.card.imageUrl,
-                      imageWidth: prepared.card.width,
-                      imageHeight: prepared.card.height,
-                      link: prepared.url,
-                    });
+                    sendKakaoCard(prepared.kakao, prepared.card);
                     done('카카오톡에서 디자이너와의 대화방을 골라 보내 주세요.');
                   } catch {
                     setNotice({

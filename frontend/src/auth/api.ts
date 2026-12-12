@@ -17,6 +17,16 @@ export class ApiFailure extends Error {
   }
 }
 
+// 오류 코드를 기능별 안내 문구로 바꿔 다시 던짐. 표에 없으면 서버 오류는 공통 문구, 나머지는 받은 문구 그대로
+export function translateFailure(error: unknown, table: Record<string, string>): never {
+  if (error instanceof ApiFailure) {
+    const message =
+      table[error.code] ?? (error.status >= 500 ? '잠시 후 다시 시도해 주세요.' : error.message);
+    throw new ApiFailure(error.status, error.code, message);
+  }
+  throw error;
+}
+
 const messages: Record<string, string> = {
   LOGIN_FAILED: '이메일 또는 비밀번호가 맞지 않아요.',
   CSRF_INVALID: '요청 확인 정보가 만료됐어요. 다시 시도해 주세요.',

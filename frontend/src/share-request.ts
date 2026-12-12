@@ -1,11 +1,18 @@
 import type { SessionMember } from './auth/api';
-import { cardItems, coverImage, loadBitmaps, summaryImage } from './share-card';
+import { coverImage, loadBitmaps, summaryImage } from './share-card';
 import { createShare } from './share-api';
 import type { ConsultationShare } from './share-api';
 import { loadKakao, uploadKakaoImage } from './kakao-share';
+import type { KakaoCard } from './kakao-share';
 import { fitPhoto } from './prototype/photo-fit';
 import { newId } from './prototype/ids';
-import { photoOrigin, previewSummary, requestFromPreview } from './prototype/request-flow';
+import {
+  photoOrigin,
+  previewSummary,
+  requestFromPreview,
+  requestItemTitle,
+  requestItems,
+} from './prototype/request-flow';
 import { displayDate } from './prototype/dates';
 import type { RequestPreview } from './prototype/types';
 import { MAX_CONSULTATION_PHOTOS } from './consultation-api';
@@ -14,9 +21,8 @@ import { MAX_CONSULTATION_PHOTOS } from './consultation-api';
 export type PreparedShare = {
   share: ConsultationShare;
   url: string;
-  summary: Blob;
-  summaryFile: File;
-  card: { title: string; description: string; imageUrl: string; width: number; height: number };
+  summary: File;
+  card: KakaoCard;
   kakao: Awaited<ReturnType<typeof loadKakao>>;
 };
 
@@ -54,45 +60,49 @@ export async function prepareShare(
     loadKakao(),
   ]);
   const url = `${location.origin}${share.link}`;
-  const summary = await summaryImage({
-    customerName: member.displayName,
-    preview,
-    photos: bitmaps,
-    photoLabels: labels,
-    link: url,
-  });
-  const items = cardItems(preview);
+  const items = requestItems(preview);
   // 카드 아래 글: 무엇을 묻는지 한 줄. 카카오톡이 길면 자르므로 앞의 두 항목만
   const description = items
     .slice(0, 2)
-    .map((item) => (item.chip ? `${item.label}(${item.chip})` : item.label))
+    .map(requestItemTitle)
     .join(', ')
     .concat(items.length > 2 ? ` 외 ${items.length - 2}건` : '');
-  let card = {
+  const card: KakaoCard = {
     title: `${member.displayName}님의 커트 상담 요청`,
     description: `${displayDate(preview.cut.cutDate)} ${preview.cut.service} · ${description}`,
     imageUrl: `${location.origin}/og.png`,
-    width: 1200,
-    height: 630,
+    imageWidth: 1200,
+    imageHeight: 630,
+    link: url,
   };
-  if (kakao) {
-    try {
-      const imageUrl = await uploadKakaoImage(kakao, await coverImage(preview, bitmaps[0] ?? null));
-      card = { ...card, imageUrl, width: 800, height: 800 };
-    } catch {
-      // 카드 이미지를 못 올려도 SALU 소개 이미지로 보냄
-    }
-  }
+  // 요약 이미지와 카드 이미지 올리기는 서로 기다릴 필요가 없어 함께 진행함
+  const [summary, kakaoImage] = await Promise.all([
+    summaryImage({
+      customerName: member.displayName,
+      preview,
+      photos: bitmaps,
+      photoLabels: labels,
+      link: url,
+    }),
+    kakao
+      ? coverImage(preview, bitmaps[0] ?? null)
+          .then((cover) => uploadKakaoImage(kakao, cover))
+          // 카드 이미지를 못 올려도 SALU 소개 이미지로 보냄
+          .catch(() => null)
+      : null,
+  ]);
   bitmaps.forEach((bitmap) => bitmap?.close());
   return {
     share,
     url,
-    summary,
-    summaryFile: new File([summary], 'salu-상담요청.png', { type: 'image/png' }),
-    card,
+    summary: new File([summary], 'salu-상담요청.png', { type: 'image/png' }),
+    card: kakaoImage ? { ...card, imageUrl: kakaoImage, imageWidth: 800, imageHeight: 800 } : card,
     kakao,
   };
 }
+
+// 링크 만료일. 시각은 빼고 날짜만
+export const expiryDate = (value: string) => displayDate(value.slice(0, 10));
 
 export async function copyLink(url: string) {
   try {
@@ -107,7 +117,7 @@ export function saveImage(prepared: PreparedShare) {
   const href = URL.createObjectURL(prepared.summary);
   const anchor = document.createElement('a');
   anchor.href = href;
-  anchor.download = prepared.summaryFile.name;
+  anchor.download = prepared.summary.name;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(href), 10000);
 }
@@ -118,7 +128,7 @@ export async function shareElsewhere(
 ): Promise<'shared' | 'cancelled' | 'unsupported'> {
   if (typeof navigator.share !== 'function') return 'unsupported';
   const text = `${prepared.card.title}\n${prepared.url}`;
-  const files = [prepared.summaryFile];
+  const files = [prepared.summary];
   const withFile = Boolean(navigator.canShare?.({ files, text }));
   try {
     await navigator.share(withFile ? { files, text } : { text, url: prepared.url });

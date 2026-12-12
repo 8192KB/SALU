@@ -229,15 +229,31 @@ export function recordsForAi(cutDate: string, service: string, summary: string) 
 export function previewSummary(preview: RequestPreview) {
   return materialSummary(preview.cut.cutDate, preview.goodNote, preview.progress);
 }
-// 준비 내용의 원하는 점·집에서 손질·질문을 한 줄씩. 부위와 방향을 앞에 붙임
-export function requestFromPreview(preview: RequestPreview) {
+export type RequestCardItem = { label: string; chip?: string; text: string };
+// 준비 내용의 원하는 점·집에서 손질·추가 질문. 공유 이미지·카드와 보내는 요청 글이 같은 순서·이름을 씀
+export function requestItems(preview: RequestPreview): RequestCardItem[] {
   return [
     ...preview.requests
-      .filter((value) => value.content.trim())
-      .map((value) => `${AREAS[value.area]}(${INTENTS[value.intent]}): ${value.content.trim()}`),
-    ...(preview.homeStyling.trim() ? [`집에서 손질: ${preview.homeStyling.trim()}`] : []),
-    ...(preview.additionalQuestion.trim() ? [`질문: ${preview.additionalQuestion.trim()}`] : []),
-  ]
+      .filter((item) => item.content.trim())
+      .map((item) => ({
+        label: AREAS[item.area],
+        chip: INTENTS[item.intent],
+        text: item.content.trim(),
+      })),
+    ...(preview.homeStyling.trim()
+      ? [{ label: '집에서 손질', text: preview.homeStyling.trim() }]
+      : []),
+    ...(preview.additionalQuestion.trim()
+      ? [{ label: '추가 질문', text: preview.additionalQuestion.trim() }]
+      : []),
+  ];
+}
+export const requestItemTitle = (item: RequestCardItem) =>
+  item.chip ? `${item.label}(${item.chip})` : item.label;
+// 요청 글은 한 줄에 한 항목이고 머리말을 앞에 붙임. 저장된 글과 맞추려고 추가 질문의 머리말은 `질문`으로 씀
+export function requestFromPreview(preview: RequestPreview) {
+  return requestItems(preview)
+    .map((item) => `${item.label === '추가 질문' ? '질문' : requestItemTitle(item)}: ${item.text}`)
     .join('\n')
     .slice(0, 2000);
 }

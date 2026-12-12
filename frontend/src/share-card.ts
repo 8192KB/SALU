@@ -1,7 +1,6 @@
-import { AREAS, INTENTS } from './prototype/types';
 import type { RequestPreview } from './prototype/types';
 import { displayDate } from './prototype/dates';
-import { materialSummary } from './prototype/request-flow';
+import { materialSummary, requestItems } from './prototype/request-flow';
 
 // 카카오톡·사진첩으로 나가는 이미지라 어두운 화면에서도 밝은 화면 색(theme.css :root)으로 그림
 const COLOR = {
@@ -17,27 +16,6 @@ const COLOR = {
 };
 const FONT = "Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
 const font = (size: number, weight = 400) => `${weight} ${size}px ${FONT}`;
-
-export type CardItem = { label: string; chip?: string; text: string };
-
-// 준비 내용을 이미지에 넣을 항목으로. 받은 상담의 요청 카드와 같은 순서·이름
-export function cardItems(preview: RequestPreview): CardItem[] {
-  return [
-    ...preview.requests
-      .filter((item) => item.content.trim())
-      .map((item) => ({
-        label: AREAS[item.area],
-        chip: INTENTS[item.intent],
-        text: item.content.trim(),
-      })),
-    ...(preview.homeStyling.trim()
-      ? [{ label: '집에서 손질', text: preview.homeStyling.trim() }]
-      : []),
-    ...(preview.additionalQuestion.trim()
-      ? [{ label: '추가 질문', text: preview.additionalQuestion.trim() }]
-      : []),
-  ];
-}
 
 // 한국어는 글자 단위로, 공백이 있으면 단어 단위로 줄을 나눔(keep-all과 비슷하게)
 function wrap(context: CanvasRenderingContext2D, text: string, width: number, maxLines: number) {
@@ -143,7 +121,7 @@ export async function summaryImage({
   const W = 1080;
   const pad = 64;
   const inner = W - pad * 2;
-  const items = cardItems(preview);
+  const items = requestItems(preview);
   const measure = document.createElement('canvas').getContext('2d')!;
   // 높이를 먼저 계산함
   const blocks = items.map((item) => {
@@ -281,7 +259,7 @@ export async function coverImage(preview: RequestPreview, photo: ImageBitmap | n
   canvas.width = S;
   canvas.height = S;
   const c = canvas.getContext('2d')!;
-  const items = cardItems(preview);
+  const items = requestItems(preview);
   if (photo) {
     drawCover(c, photo, 0, 0, S, S);
     const shade = c.createLinearGradient(0, S * 0.45, 0, S);

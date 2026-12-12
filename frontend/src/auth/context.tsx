@@ -220,3 +220,9 @@ export function useAuth() {
   if (!value) throw new Error('AuthProvider가 필요합니다.');
   return value;
 }
+
+// 로그인한 회원. 로그인 전이거나 확인 중이면 null
+export function useMember(): SessionMember | null {
+  const { state } = useAuth();
+  return state.status === 'authenticated' ? state.member : null;
+}

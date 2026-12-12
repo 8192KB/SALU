@@ -1,4 +1,4 @@
-import { ApiFailure, directoryRequest, memberRequest } from './auth/api';
+import { ApiFailure, translateFailure, directoryRequest, memberRequest } from './auth/api';
 import type { SessionMember } from './auth/api';
 
 // 카카오톡 공유 API 계약(docs/share-api.md)의 응답 모양
@@ -61,14 +61,6 @@ const replyMessages: Record<string, string> = {
   RESOURCE_CONFLICT:
     '이 링크에 남길 수 있는 답 20개를 채웠어요. 카카오톡으로 이어서 이야기해 주세요.',
 };
-function translate(error: unknown, table: Record<string, string>): never {
-  if (error instanceof ApiFailure) {
-    const message =
-      table[error.code] ?? (error.status >= 500 ? '잠시 후 다시 시도해 주세요.' : error.message);
-    throw new ApiFailure(error.status, error.code, message);
-  }
-  throw error;
-}
 
 const isReply = (value: unknown): value is ShareReply => {
   const item = value as Record<string, unknown> | null;
@@ -114,10 +106,13 @@ const isShare = (value: unknown): value is ConsultationShare => {
     typeof item.unreadCount === 'number',
   );
 };
-async function read<T>(response: Response, check: (value: unknown) => value is T): Promise<T> {
+async function read<T>(
+  response: Response,
+  check: (value: unknown) => value is T,
+  message = '응답을 읽지 못했어요. 다시 시도해 주세요.',
+): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
-  if (!check(body))
-    throw new ApiFailure(0, 'INVALID_RESPONSE', '응답을 읽지 못했어요. 다시 시도해 주세요.');
+  if (!check(body)) throw new ApiFailure(0, 'INVALID_RESPONSE', message);
   return body;
 }
 
@@ -134,7 +129,7 @@ export async function createShare(member: SessionMember, input: ShareInput, phot
     );
     return await read(response, isShare);
   } catch (error) {
-    translate(error, createMessages);
+    translateFailure(error, createMessages);
   }
 }
 export async function markShareSent(member: SessionMember, id: string) {
@@ -143,18 +138,18 @@ export async function markShareSent(member: SessionMember, id: string) {
       method: 'POST',
     });
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }
 export async function listShares(member: SessionMember) {
   try {
-    const response = await memberRequest('/api/my/consultation-shares', member);
-    const body: unknown = await response.json().catch(() => null);
-    if (!Array.isArray(body) || !body.every(isShare))
-      throw new ApiFailure(0, 'INVALID_RESPONSE', '카카오톡으로 보낸 상담을 읽지 못했어요.');
-    return body;
+    return await read(
+      await memberRequest('/api/my/consultation-shares', member),
+      (value): value is ConsultationShare[] => Array.isArray(value) && value.every(isShare),
+      '카카오톡으로 보낸 상담을 읽지 못했어요.',
+    );
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }
 export async function getShare(member: SessionMember, id: string) {
@@ -164,7 +159,7 @@ export async function getShare(member: SessionMember, id: string) {
       isShare,
     );
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }
 export async function readShare(member: SessionMember, id: string, replyId: number) {
@@ -175,7 +170,7 @@ export async function readShare(member: SessionMember, id: string, replyId: numb
       body: JSON.stringify({ replyId }),
     });
   } catch (error) {
-    translate(error, readMessages);
+    translateFailure(error, readMessages);
   }
 }
 
@@ -187,7 +182,7 @@ export async function getShared(token: string) {
       throw new ApiFailure(0, 'INVALID_RESPONSE', '상담 요청을 읽지 못했어요. 다시 시도해 주세요.');
     return body;
   } catch (error) {
-    translate(error, sharedMessages);
+    translateFailure(error, sharedMessages);
   }
 }
 export async function replyShared(
@@ -209,6 +204,6 @@ export async function replyShared(
       );
     return body;
   } catch (error) {
-    translate(error, replyMessages);
+    translateFailure(error, replyMessages);
   }
 }

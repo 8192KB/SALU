@@ -18,8 +18,7 @@ import { CompletedSummary, Completion } from './completion';
 import { Dialog } from './dialog';
 import { useFeedback } from './feedback';
 import { Link, useNavigate } from './workspace';
-import { useAuth } from './auth/context';
-import type { SessionMember } from './auth/api';
+import { useAuth, useMember } from './auth/context';
 import { getConsultation } from './consultation-api';
 import { directorySnapshot, subscribeDirectory } from './directory-cache';
 import type { Consultation } from './consultation-api';
@@ -35,11 +34,6 @@ import { useLocalSignal, useOnReactivate } from './realtime';
 import { readTabDraft, writeTabDraft } from './tab-draft';
 
 const RATINGS = [1, 2, 3, 4, 5];
-
-function useMember(): SessionMember | null {
-  const { state } = useAuth();
-  return state.status === 'authenticated' ? state.member : null;
-}
 
 export function Stars({ rating }: { rating: number }) {
   return (

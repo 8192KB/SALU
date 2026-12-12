@@ -14,8 +14,7 @@ import {
   loadProblem,
 } from './components';
 import type { LoadProblem } from './components';
-import { useAuth } from './auth/context';
-import type { SessionMember } from './auth/api';
+import { useMember } from './auth/context';
 import { getShare, getShared, listShares, readShare, replyShared } from './share-api';
 import type { ConsultationShare, ShareAttachment, ShareReply, SharedRequest } from './share-api';
 import {
@@ -27,16 +26,11 @@ import {
 } from './consultation-flow';
 import { RequestCards } from './received-consultations';
 import { KakaoGlyph } from './share-sheet';
-import { copyLink } from './share-request';
+import { copyLink, expiryDate } from './share-request';
 import { useReadNotifications } from './notifications';
-import { cutTitle, displayDate, sentTime, shortTime } from './prototype/dates';
+import { cutTitle, sentTime, shortTime } from './prototype/dates';
 import { newId } from './prototype/ids';
-import { readTabDraft, writeTabDraft } from './tab-draft';
-
-function useMember(): SessionMember | null {
-  const { state } = useAuth();
-  return state.status === 'authenticated' ? state.member : null;
-}
+import { useTabDraftText } from './tab-draft';
 
 // 공유 응답의 첨부를 상담 화면의 첨부 카드 모양으로 바꿈
 function attachmentOf(value: ShareAttachment) {
@@ -56,7 +50,6 @@ function attachmentOf(value: ShareAttachment) {
 }
 const replyName = (reply: ShareReply) =>
   reply.designerName ? `${reply.designerName} 디자이너` : '디자이너';
-const expiryDate = (value: string) => displayDate(value.slice(0, 10));
 
 function ReplyList({ replies }: { replies: ShareReply[] }) {
   return (
@@ -213,8 +206,7 @@ export function SharedRequestPage() {
   const { token = '' } = useParams();
   const [shared, setShared] = useState<SharedRequest | null>(null);
   const [problem, setProblem] = useState<LoadProblem | null>(null);
-  const draftKey = `salu-share-reply-${token}`;
-  const [content, setContent] = useState(() => readTabDraft<string>(draftKey) ?? '');
+  const [content, setContent] = useTabDraftText(`salu-share-reply-${token}`);
   const [name, setName] = useState(() => {
     try {
       return localStorage.getItem('salu-share-designer-name') ?? '';
@@ -240,9 +232,6 @@ export function SharedRequestPage() {
   useEffect(() => {
     void load();
   }, [load]);
-  useEffect(() => {
-    writeTabDraft(draftKey, content.trim() ? content : null);
-  }, [draftKey, content]);
   useEffect(() => {
     document.title = shared
       ? `${shared.customer.displayName}님의 커트 상담 요청 | SALU`
@@ -273,7 +262,6 @@ export function SharedRequestPage() {
       pending.current = null;
       setShared(saved);
       setContent('');
-      writeTabDraft(draftKey, null);
       try {
         if (designerName) localStorage.setItem('salu-share-designer-name', designerName);
       } catch {

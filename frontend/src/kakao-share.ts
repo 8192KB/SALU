@@ -1,5 +1,7 @@
 // 카카오 JavaScript SDK로 카카오톡 공유 카드를 보냄. 키는 지도와 같은 카카오 앱의 JavaScript 키(VITE_KAKAO_MAP_KEY)이고,
 // 카드 링크는 그 앱에 등록한 사이트 도메인이어야 열림. 키가 없거나 SDK를 못 불러오면 화면이 다른 길(휴대폰 공유 창)을 보여 줌
+import { loadScript } from './salon-map';
+
 const appKey = import.meta.env.VITE_KAKAO_MAP_KEY as string | undefined;
 const SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
 
@@ -18,36 +20,25 @@ declare global {
 }
 
 let loading: Promise<KakaoSdk | null> | undefined;
-export function kakaoAvailable() {
-  return Boolean(appKey);
-}
 export function loadKakao(): Promise<KakaoSdk | null> {
   if (!appKey) return Promise.resolve(null);
-  loading ??= new Promise((resolve) => {
-    const ready = () => {
+  loading ??= (window.Kakao ? Promise.resolve() : loadScript(SDK)).then(
+    () => {
       const sdk = window.Kakao;
-      if (!sdk) return resolve(null);
+      if (!sdk) return null;
       try {
         if (!sdk.isInitialized()) sdk.init(appKey);
-        resolve(sdk);
+        return sdk;
       } catch {
-        resolve(null);
+        return null;
       }
-    };
-    if (window.Kakao) return ready();
-    const script = document.createElement('script');
-    script.src = SDK;
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.onload = ready;
+    },
     // 다음에 다시 누르면 새로 불러 보게 기억을 지움
-    script.onerror = () => {
+    () => {
       loading = undefined;
-      script.remove();
-      resolve(null);
-    };
-    document.head.append(script);
-  });
+      return null;
+    },
+  );
   return loading;
 }
 

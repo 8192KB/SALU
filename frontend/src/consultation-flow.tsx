@@ -29,9 +29,14 @@ import type {
 } from './consultation-store';
 import type { DesignerProfile, PrototypeState, RequestPreview } from './prototype/types';
 import { cutTitle, displayDate, sentTime, shortTime } from './prototype/dates';
-import { photoOrigin, previewUrl, recordsForAi } from './prototype/request-flow';
+import {
+  photoOrigin,
+  previewSummary,
+  previewUrl,
+  recordsForAi,
+  requestFromPreview,
+} from './prototype/request-flow';
 import { ShareHistoryCard, shareActivity, useSentShares } from './shared-pages';
-import { previewSummary, requestFromPreview } from './prototype/request-flow';
 import { MAX_CONSULTATION_PHOTOS } from './consultation-api';
 import { useAuth } from './auth/context';
 import { useLoginPath } from './auth/pages';

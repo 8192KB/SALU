@@ -8,9 +8,9 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import kr.salu.auth.MemberPrincipal;
 import kr.salu.auth.StorageContext;
 import kr.salu.backup.BackupCrypto;
@@ -67,11 +67,8 @@ public class ShareService {
         if (cutDate.isAfter(LocalDate.now(SEOUL))) throw ApiException.invalidRequest();
         List<Upload> photos = uploads == null ? List.of() : uploads;
         if (photos.size() > MAX_PHOTOS) throw ApiException.invalidRequest();
-        List<String> labels = labels(input.attachment().photoLabels(), photos.size());
-        for (var photo : photos) {
-            if (photo.bytes().length > PhotoCheck.MAX_BYTES) throw ApiException.tooLarge();
-            if (!PhotoCheck.readable(photo.contentType(), photo.bytes())) throw ApiException.unsupportedMedia();
-        }
+        List<String> labels = PhotoCheck.labels(input.attachment().photoLabels(), photos.size());
+        for (var photo : photos) PhotoCheck.require(photo.contentType(), photo.bytes());
         // 같은 회원의 만들기를 차례로 처리해 같은 requestKey가 두 건으로 저장되지 않게 함
         String customerName = mapper.lockMember(principal.id());
         if (customerName == null) throw ApiException.notFound();
@@ -95,7 +92,14 @@ public class ShareService {
         owned(principal, id);
         if (mapper.markSent(id) != 1) throw ApiException.conflict();
     }
-    @Transactional(readOnly=true) public List<Share> sent(MemberPrincipal principal) { return mapper.sent(principal.id()).stream().map(this::view).toList(); }
+    @Transactional(readOnly=true)
+    public List<Share> sent(MemberPrincipal principal) {
+        var rows = mapper.sent(principal.id());
+        if (rows.isEmpty()) return List.of();
+        var replies = mapper.repliesOf(rows.stream().map(ShareMapper.Row::id).toList()).stream()
+            .collect(Collectors.groupingBy(ShareMapper.Reply::shareId));
+        return rows.stream().map(row -> view(row, replies.getOrDefault(row.id(), List.of()))).toList();
+    }
     @Transactional(readOnly=true) public Share get(MemberPrincipal principal, String id) { return view(owned(principal, id)); }
     @Transactional
     public void read(MemberPrincipal principal, String id, ReadInput input) {
@@ -121,8 +125,8 @@ public class ShareService {
         String content = Inputs.text(input.content(), 2000);
         String name = Inputs.optionalText(input.designerName(), 30);
         if (name != null && name.chars().anyMatch(Character::isISOControl)) throw ApiException.invalidRequest();
-        var found = open(token);
-        if (mapper.lock(found.id()) == null) throw ApiException.notFound();
+        // 같은 링크의 답하기를 차례로 처리함. 잠근 뒤 읽어야 답 수와 만료를 최신 값으로 봄
+        if (token == null || mapper.lockByToken(token) == null) throw ApiException.notFound();
         var row = open(token);
         // 응답을 못 받아 다시 보낸 같은 답은 처음 저장한 것을 그대로 둠
         var existing = mapper.replyByKey(row.id(), input.clientKey());
@@ -151,18 +155,6 @@ public class ShareService {
         return row;
     }
 
-    // 사진 이름은 없으면 모두 '사진'. 있으면 사진 수와 같아야 하고 줄바꿈을 넣을 수 없음(목록 조회에서 줄바꿈으로 나눔)
-    private static List<String> labels(List<String> input, int count) {
-        if (input == null) return Collections.nCopies(count, "사진");
-        if (input.size() != count) throw ApiException.invalidRequest();
-        var labels = new ArrayList<String>(count);
-        for (String value : input) {
-            String label = Inputs.text(value, 30);
-            if (label.chars().anyMatch(Character::isISOControl)) throw ApiException.invalidRequest();
-            labels.add(label);
-        }
-        return labels;
-    }
     private byte[] hash(LocalDate cutDate, String service, String summary, String request, List<Upload> photos, List<String> labels) {
         try {
             var digest = MessageDigest.getInstance("SHA-256");
@@ -180,11 +172,13 @@ public class ShareService {
         }
         return new Attachment(row.cutDate().toString(), row.service(), row.summary(), photos);
     }
-    private List<Reply> replies(ShareMapper.Row row) {
-        return mapper.replies(row.id()).stream().map(r -> new Reply(r.id(), r.designerName(), r.content(), Inputs.time(r.createdAt()))).toList();
+    private List<Reply> replies(ShareMapper.Row row) { return replies(mapper.replies(row.id())); }
+    private static List<Reply> replies(List<ShareMapper.Reply> rows) {
+        return rows.stream().map(r -> new Reply(r.id(), r.designerName(), r.content(), Inputs.time(r.createdAt()))).toList();
     }
-    private Share view(ShareMapper.Row row) {
-        return new Share(row.id(), "/s/" + row.token(), attachment(row), row.requestText(), Inputs.time(row.createdAt()), Inputs.time(row.sentAt()), Inputs.time(row.expiresAt()), replies(row), row.unreadCount());
+    private Share view(ShareMapper.Row row) { return view(row, mapper.replies(row.id())); }
+    private static Share view(ShareMapper.Row row, List<ShareMapper.Reply> replies) {
+        return new Share(row.id(), "/s/" + row.token(), attachment(row), row.requestText(), Inputs.time(row.createdAt()), Inputs.time(row.sentAt()), Inputs.time(row.expiresAt()), replies(replies), row.unreadCount());
     }
     private Shared sharedView(ShareMapper.Row row) {
         return new Shared(new CustomerView(row.customerName()), attachment(row), row.requestText(), Inputs.time(row.createdAt()), Inputs.time(row.expiresAt()), replies(row));

@@ -4,7 +4,6 @@ import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import kr.salu.auth.MemberPrincipal;
@@ -61,11 +60,8 @@ public class ConsultationService {
         if (cutDate.isAfter(LocalDate.now(SEOUL))) throw ApiException.invalidRequest();
         List<Upload> photos = uploads == null ? List.of() : uploads;
         if (photos.size() > MAX_PHOTOS) throw ApiException.invalidRequest();
-        List<String> labels = labels(input.attachment().photoLabels(), photos.size());
-        for (var photo : photos) {
-            if (photo.bytes().length > PhotoCheck.MAX_BYTES) throw ApiException.tooLarge();
-            if (!PhotoCheck.readable(photo.contentType(), photo.bytes())) throw ApiException.unsupportedMedia();
-        }
+        List<String> labels = PhotoCheck.labels(input.attachment().photoLabels(), photos.size());
+        for (var photo : photos) PhotoCheck.require(photo.contentType(), photo.bytes());
         // 같은 회원의 보내기를 차례로 처리해 같은 requestKey가 두 건으로 저장되지 않게 함
         String customerName = mapper.lockMember(principal.id());
         if (customerName == null) throw ApiException.notFound();
@@ -95,19 +91,6 @@ public class ConsultationService {
             realtime.send(designer.memberId(), RealtimePublisher.CONSULTATION, id);
         }
         return new Sent(true, view(mapper.get(id, principal.id()), principal.id()));
-    }
-
-    // 사진 이름은 없으면 모두 '사진'. 있으면 사진 수와 같아야 하고 줄바꿈을 넣을 수 없음(목록 조회에서 줄바꿈으로 나눔)
-    private static List<String> labels(List<String> input, int count) {
-        if (input == null) return Collections.nCopies(count, "사진");
-        if (input.size() != count) throw ApiException.invalidRequest();
-        var labels = new ArrayList<String>(count);
-        for (String value : input) {
-            String label = Inputs.text(value, 30);
-            if (label.chars().anyMatch(Character::isISOControl)) throw ApiException.invalidRequest();
-            labels.add(label);
-        }
-        return labels;
     }
 
     private byte[] hash(String designerId, LocalDate cutDate, String service, String summary, String request, List<Upload> photos, List<String> labels) {

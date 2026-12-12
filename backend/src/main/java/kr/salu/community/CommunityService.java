@@ -99,10 +99,7 @@ public class CommunityService {
         if ("CASE".equals(input.category()) && cutDate == null) throw ApiException.invalidRequest();
         List<Upload> files = photos == null ? List.of() : photos;
         if (files.size() > MAX_PHOTOS) throw ApiException.invalidRequest();
-        for (var photo : files) {
-            if (photo.bytes().length > PhotoCheck.MAX_BYTES) throw ApiException.tooLarge();
-            if (!PhotoCheck.readable(photo.contentType(), photo.bytes())) throw ApiException.unsupportedMedia();
-        }
+        for (var photo : files) PhotoCheck.require(photo.contentType(), photo.bytes());
         String authorName = writer(principal);
         byte[] hash = hash(input.category(), title, content, cutDate, service, summary, files);
         var existing = mapper.byRequestKey(principal.id(), input.requestKey());

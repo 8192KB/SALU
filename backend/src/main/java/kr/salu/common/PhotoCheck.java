@@ -2,9 +2,13 @@ package kr.salu.common;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import javax.imageio.ImageIO;
+import kr.salu.common.error.ApiException;
 
 // 계정 백업과 상담 첨부가 같은 기준으로 사진을 받도록 형식 서명·디코딩·화소 수를 함께 확인함
 public final class PhotoCheck {
@@ -22,6 +26,25 @@ public final class PhotoCheck {
                 return reader.getWidth(0) * (long) reader.getHeight(0) <= 40000000 && reader.read(0) != null;
             } finally { reader.dispose(); }
         } catch (java.io.IOException | IllegalArgumentException e) { return false; }
+    }
+
+    // 받은 첨부 사진 한 장을 확인함. 너무 크면 413, 읽을 수 없는 형식이면 415
+    public static void require(String type, byte[] bytes) {
+        if (bytes.length > MAX_BYTES) throw ApiException.tooLarge();
+        if (!readable(type, bytes)) throw ApiException.unsupportedMedia();
+    }
+
+    // 사진 이름은 없으면 모두 '사진'. 있으면 사진 수와 같아야 하고 줄바꿈을 넣을 수 없음(목록 조회에서 줄바꿈으로 나눔)
+    public static List<String> labels(List<String> input, int count) {
+        if (input == null) return Collections.nCopies(count, "사진");
+        if (input.size() != count) throw ApiException.invalidRequest();
+        var labels = new ArrayList<String>(count);
+        for (String value : input) {
+            String label = Inputs.text(value, 30);
+            if (label.chars().anyMatch(Character::isISOControl)) throw ApiException.invalidRequest();
+            labels.add(label);
+        }
+        return labels;
     }
 
     private static boolean signature(String type, byte[] b) {
